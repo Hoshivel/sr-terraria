@@ -1,0 +1,394 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace SrTerraria.Core;
+
+public enum EditKind
+{
+    TempWall = 0,
+    IceBridge = 1,
+    Wildfire = 2,
+    SteamCloud = 3,
+    VineSnare = 4,
+}
+
+public readonly record struct TileCoord(int X, int Y);
+
+public readonly record struct TileSnapshot(
+    int X,
+    int Y,
+    ushort TileType,
+    bool HasTile,
+    byte LiquidAmount,
+    byte LiquidType,
+    EditKind Kind,
+    long ExpiryTick,
+    long SequenceId);
+
+public readonly record struct TrackedTileEdit(
+    int X,
+    int Y,
+    ushort OriginalTileType,
+    bool OriginalHasTile,
+    byte OriginalLiquidAmount,
+    byte OriginalLiquidType,
+    EditKind Kind,
+    long ExpiryTick,
+    long SequenceId);
+
+public readonly record struct ReactionEngineState(
+    long CurrentTick,
+    long NextSequenceId,
+    IReadOnlyList<TrackedTileEdit> Edits);
+
+public readonly record struct RiftKnockbackResult(
+    float VelocityX,
+    float VelocityY,
+    int StartX,
+    int StartY,
+    int EndX,
+    int EndY,
+    bool HitWall,
+    bool FellInChasm,
+    int BonusDamage,
+    bool Stunned);
+
+/// <summary>
+/// Tracks temporary elemental terrain modifications decoupled from Terraria's Main.tile.
+/// Guarantees original native tile preservation across overlapping spell edits and
+/// deterministic restoration order across ticks, eviction, and save/load round-trips.
+/// </summary>
+public sealed class TerrariaReactionEngine
+{
+    public const int DefaultMaxTempTiles = 256;
+    public const int MinTempTilesLimit = 16;
+    public const int MaxTempTilesLimit = 1024;
+    public const int DefaultMaxWildfireRing = 3;
+    public const int MinWildfireRingLimit = 1;
+    public const int MaxWildfireRingLimit = 5;
+
+    private readonly Dictionary<TileCoord, TrackedTileEdit> _edits = new();
+    private readonly List<TileSnapshot> _pendingEvictions = new();
+    private int _maxTempTiles;
+    private int _maxWildfireRing;
+    private long _currentTick;
+    private long _nextSequenceId = 1;
+
+    public bool SafeRestoreEnabled { get; set; } = true;
+
+    public int MaxTempTiles
+    {
+        get => _maxTempTiles;
+        set
+        {
+            _maxTempTiles = Math.Clamp(value, MinTempTilesLimit, MaxTempTilesLimit);
+            while (_edits.Count > _maxTempTiles)
+            {
+                TrackedTileEdit oldest = _edits.Values
+                    .OrderBy(e => e.ExpiryTick)
+                    .ThenBy(e => e.SequenceId)
+                    .First();
+                _edits.Remove(new TileCoord(oldest.X, oldest.Y));
+                _pendingEvictions.Add(ToSnapshot(oldest));
+            }
+        }
+    }
+
+    public int MaxWildfireRing
+    {
+        get => _maxWildfireRing;
+        set => _maxWildfireRing = Math.Clamp(value, MinWildfireRingLimit, MaxWildfireRingLimit);
+    }
+
+    public long CurrentTick => _currentTick;
+
+    public int TrackedCount => _edits.Count;
+
+    public TerrariaReactionEngine(
+        bool safeRestoreEnabled = true,
+        int maxTempTiles = DefaultMaxTempTiles,
+        int maxWildfireRing = DefaultMaxWildfireRing)
+    {
+        SafeRestoreEnabled = safeRestoreEnabled;
+        _maxTempTiles = Math.Clamp(maxTempTiles, MinTempTilesLimit, MaxTempTilesLimit);
+        _maxWildfireRing = Math.Clamp(maxWildfireRing, MinWildfireRingLimit, MaxWildfireRingLimit);
+    }
+
+    public bool IsTracked(int x, int y) => _edits.ContainsKey(new TileCoord(x, y));
+
+    /// <summary>
+    /// Records a temporary tile edit. If the coordinate is already tracked, the ORIGINAL
+    /// native tile snapshot is preserved and only kind/expiry are updated.
+    /// Returns any tiles evicted because MaxTempTiles would be exceeded.
+    /// </summary>
+    public IReadOnlyList<TileSnapshot> RecordEdit(
+        int x,
+        int y,
+        ushort originalTileType,
+        bool originalHasTile,
+        byte originalLiquidAmount,
+        byte originalLiquidType,
+        EditKind kind,
+        int durationTicks)
+    {
+        if (!SafeRestoreEnabled)
+        {
+            return Array.Empty<TileSnapshot>();
+        }
+
+        int safeDuration = Math.Max(1, durationTicks);
+        long newExpiry = _currentTick + safeDuration;
+        var coord = new TileCoord(x, y);
+
+        if (_edits.TryGetValue(coord, out TrackedTileEdit existing))
+        {
+            _edits[coord] = existing with
+            {
+                Kind = kind,
+                ExpiryTick = Math.Max(existing.ExpiryTick, newExpiry),
+            };
+            return Array.Empty<TileSnapshot>();
+        }
+
+        List<TileSnapshot>? evicted = null;
+        while (_edits.Count >= _maxTempTiles)
+        {
+            TrackedTileEdit oldest = _edits.Values
+                .OrderBy(e => e.ExpiryTick)
+                .ThenBy(e => e.SequenceId)
+                .First();
+
+            _edits.Remove(new TileCoord(oldest.X, oldest.Y));
+            evicted ??= new List<TileSnapshot>();
+            evicted.Add(ToSnapshot(oldest));
+        }
+
+        _edits[coord] = new TrackedTileEdit(
+            x,
+            y,
+            originalTileType,
+            originalHasTile,
+            originalLiquidAmount,
+            originalLiquidType,
+            kind,
+            newExpiry,
+            _nextSequenceId++);
+
+        return evicted ?? (IReadOnlyList<TileSnapshot>)Array.Empty<TileSnapshot>();
+    }
+
+    /// <summary>
+    /// Advances simulation ticks and returns expired original tile snapshots in
+    /// deterministic (ExpiryTick ASC, SequenceId ASC) order.
+    /// </summary>
+    public IReadOnlyList<TileSnapshot> Tick(int ticks = 1)
+    {
+        if (ticks > 0)
+        {
+            _currentTick += ticks;
+        }
+
+        if (_edits.Count == 0 && _pendingEvictions.Count == 0)
+        {
+            return Array.Empty<TileSnapshot>();
+        }
+
+        List<TrackedTileEdit> due = _edits.Values
+            .Where(e => e.ExpiryTick <= _currentTick)
+            .OrderBy(e => e.ExpiryTick)
+            .ThenBy(e => e.SequenceId)
+            .ToList();
+
+        if (due.Count == 0 && _pendingEvictions.Count == 0)
+        {
+            return Array.Empty<TileSnapshot>();
+        }
+
+        var restored = new List<TileSnapshot>(_pendingEvictions.Count + due.Count);
+        if (_pendingEvictions.Count > 0)
+        {
+            restored.AddRange(_pendingEvictions);
+            _pendingEvictions.Clear();
+        }
+
+        foreach (TrackedTileEdit edit in due)
+        {
+            _edits.Remove(new TileCoord(edit.X, edit.Y));
+            restored.Add(ToSnapshot(edit));
+        }
+
+        return restored;
+    }
+
+    /// <summary>
+    /// Restores all remaining tracked tiles in deterministic reverse-creation order
+    /// and clears internal tracking state.
+    /// </summary>
+    public IReadOnlyList<TileSnapshot> RestoreAll()
+    {
+        if (_edits.Count == 0 && _pendingEvictions.Count == 0)
+        {
+            return Array.Empty<TileSnapshot>();
+        }
+
+        var restored = new List<TileSnapshot>(_pendingEvictions.Count + _edits.Count);
+        if (_pendingEvictions.Count > 0)
+        {
+            restored.AddRange(_pendingEvictions);
+            _pendingEvictions.Clear();
+        }
+
+        restored.AddRange(_edits.Values
+            .OrderByDescending(e => e.SequenceId)
+            .Select(ToSnapshot));
+
+        _edits.Clear();
+        return restored;
+    }
+
+    public ReactionEngineState ExportState()
+    {
+        List<TrackedTileEdit> edits = _edits.Values
+            .OrderBy(e => e.SequenceId)
+            .ToList();
+        return new ReactionEngineState(_currentTick, _nextSequenceId, edits);
+    }
+
+    public void ImportState(ReactionEngineState state)
+    {
+        _edits.Clear();
+        _pendingEvictions.Clear();
+        _currentTick = Math.Max(0, state.CurrentTick);
+
+        var seenCoords = new HashSet<TileCoord>();
+        var usedSeqIds = new HashSet<long>();
+        var needsReassign = new List<TrackedTileEdit>();
+        long maxSeq = 0;
+
+        if (state.Edits != null)
+        {
+            foreach (TrackedTileEdit edit in state.Edits)
+            {
+                var coord = new TileCoord(edit.X, edit.Y);
+                if (!seenCoords.Add(coord))
+                {
+                    continue;
+                }
+
+                if (edit.SequenceId > 0 && usedSeqIds.Add(edit.SequenceId))
+                {
+                    _edits[coord] = edit;
+                    if (edit.SequenceId > maxSeq)
+                    {
+                        maxSeq = edit.SequenceId;
+                    }
+                }
+                else
+                {
+                    needsReassign.Add(edit);
+                }
+            }
+        }
+
+        long nextSeq = Math.Max(state.NextSequenceId, maxSeq + 1);
+        foreach (TrackedTileEdit edit in needsReassign)
+        {
+            var coord = new TileCoord(edit.X, edit.Y);
+            _edits[coord] = edit with { SequenceId = nextSeq++ };
+        }
+
+        _nextSequenceId = nextSeq;
+    }
+
+    /// <summary>
+    /// Computes deterministic 2D rift knockback coordinates, wall slam damage, and chasm fall.
+    /// </summary>
+    public static RiftKnockbackResult ComputeRiftKnockback(
+        int startX,
+        int startY,
+        int dirX,
+        int dirY,
+        Func<int, int, bool> isSolid,
+        Func<int, int, bool> isChasm,
+        int maxDistanceTiles = 6,
+        int baseSlamDamage = 18,
+        float baseSpeed = 12f)
+    {
+        if (isSolid is null) throw new ArgumentNullException(nameof(isSolid));
+        if (isChasm is null) throw new ArgumentNullException(nameof(isChasm));
+
+        int stepX = Math.Sign(dirX);
+        int stepY = Math.Sign(dirY);
+        if (stepX == 0 && stepY == 0)
+        {
+            stepX = 1;
+        }
+
+        float safeSpeed = float.IsFinite(baseSpeed) && baseSpeed > 0f ? baseSpeed : 0f;
+        float norm = MathF.Sqrt(stepX * stepX + stepY * stepY);
+        float vx = (stepX / norm) * safeSpeed;
+        float vy = (stepY / norm) * safeSpeed;
+
+        int cx = startX;
+        int cy = startY;
+        bool hitWall = false;
+        bool fellInChasm = isChasm(startX, startY);
+        int steps = Math.Max(1, maxDistanceTiles);
+
+        if (!fellInChasm)
+        {
+            for (int i = 0; i < steps; i++)
+            {
+                int nx = cx + stepX;
+                int ny = cy + stepY;
+
+                // Prevent diagonal corner-cutting when both orthogonal neighbors are solid.
+                if (stepX != 0 && stepY != 0 && isSolid(cx + stepX, cy) && isSolid(cx, cy + stepY))
+                {
+                    hitWall = true;
+                    break;
+                }
+
+                if (isSolid(nx, ny))
+                {
+                    hitWall = true;
+                    break;
+                }
+
+                cx = nx;
+                cy = ny;
+
+                if (isChasm(cx, cy))
+                {
+                    fellInChasm = true;
+                    break;
+                }
+            }
+        }
+
+        return new RiftKnockbackResult(
+            VelocityX: vx,
+            VelocityY: vy,
+            StartX: startX,
+            StartY: startY,
+            EndX: cx,
+            EndY: cy,
+            HitWall: hitWall,
+            FellInChasm: fellInChasm,
+            BonusDamage: hitWall ? Math.Max(0, baseSlamDamage) : 0,
+            Stunned: hitWall);
+    }
+
+    private static TileSnapshot ToSnapshot(TrackedTileEdit edit) =>
+        new(
+            edit.X,
+            edit.Y,
+            edit.OriginalTileType,
+            edit.OriginalHasTile,
+            edit.OriginalLiquidAmount,
+            edit.OriginalLiquidType,
+            edit.Kind,
+            edit.ExpiryTick,
+            edit.SequenceId);
+}

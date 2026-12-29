@@ -1,0 +1,130 @@
+Mods: {
+	SrTerraria: {
+		Items: {
+			FlameRuneStaff: {
+				DisplayName: 烈焰符印法杖
+				Tooltip: "点燃草丛与藤蔓（受蔓延圈数上限限制），引爆中毒目标，蒸发液体产生蒸气并融化冰雪。"
+			}
+			FrostRuneStaff: {
+				DisplayName: 寒霜符印法杖
+				Tooltip: "冻结水面生成临时冰桥，熄灭火焰产生蒸气，并碎裂已受寒霜影响的目标。"
+			}
+			WallRuneStaff: {
+				DisplayName: 筑墙符印法杖
+				Tooltip: "升起临时 3 格高石砖掩体，计时结束后安全复原原始地形。"
+			}
+			VineRuneStaff: {
+				DisplayName: 荆棘符印法杖
+				Tooltip: "唤出临时荆棘减速并毒伤敌人，为烈焰符印引爆铺路。"
+			}
+			RiftRuneStaff: {
+				DisplayName: 界跃符印法杖
+				Tooltip: "释放方向性震退冲击波，撞墙造成额外伤害与晕眩。"
+			}
+			ShatteredAstrolabeItem: {
+				DisplayName: 随身星盘
+				Tooltip: "开启独立的 6×6「碎界星盘」棋盘（快捷键 K）。"
+			}
+		}
+
+		Configs: {
+			SrTerrariaConfig: {
+				DisplayName: 碎界服务端设定
+
+				Headers: {
+					Terrain: 安全地形复原
+				}
+
+				SafeTerrainRestore: {
+					Label: 启用安全地形复原
+					Tooltip: "临时墙体、冰桥、蒸气云与荆棘在计时结束后自动复原原始地形。"
+				}
+
+				MaxTempTiles: {
+					Label: 临时方块追踪上限
+					Tooltip: "同时追踪的临时方块上限，超出时按最早到期顺序自动复原。"
+				}
+
+				MaxWildfireRing: {
+					Label: 野火蔓延圈数上限
+					Tooltip: "烈焰符印法杖野火扩散的最大圈数。"
+				}
+			}
+
+			SrTerrariaClientConfig: {
+				DisplayName: 碎界客户端设定
+
+				Headers: {
+					About: 星盘与提示
+				}
+
+				ShowAstrolabeHint: {
+					Label: 显示星盘快捷键提示
+					Tooltip: "进入世界时在聊天栏提示按 K 开启随身星盘。"
+				}
+			}
+		}
+
+		Keybinds: {
+			OpenAstrolabe: {
+				DisplayName: 开启碎界星盘
+			}
+		}
+
+		Messages: {
+			WelcomeHint: "[碎界] 按 K 或使用「随身星盘」即可开启独立的 6×6 元素棋盘。"
+		}
+
+		UI: {
+			Title: 碎界星盘
+			TabBoard: "> 碎界星盘"
+			TabCodex: "* 元素图鉴"
+			TabAbout: "@ 关于碎界 & 导航"
+			PuzzlesHeader: "解谜关卡（1–2 步）"
+			EndlessButton: 无尽波次
+			EndlessStarted: "无尽波次已开始，击败所有敌人即可触发 3 选 1 遗物。"
+			ResetButton: 重置
+			ResetDone: "棋盘已重置。"
+			RunesHeader: 元素符印
+			RuneFlame: 烈焰
+			RuneFrost: 寒霜
+			RuneWall: 筑墙
+			RuneVine: 荆棘
+			RuneRift: 界跃
+			DirectionHeader: 界跃方向
+			RelicDraftHeader: "选择 1 枚遗物"
+			RelicWildfireAmp: "野火增幅（+2 圈 / +3 引爆）"
+			RelicPermafrostShatter: "永冻碎裂（+3 碎裂伤害）"
+			RelicGaleStride: "疾风步（每波 +2 步数）"
+			RelicDoubleKnockback: "倍距震退（+2 界跃距离）"
+			RelicApplied: "遗物已装备，下一波已开始。"
+			ModePuzzle: 解谜
+			ModeEndless: 无尽
+			StateSolved: "[已通关]"
+			StateDefeated: "[失败]"
+			MovesLabel: 剩余步数
+			ScoreLabel: 分数
+			ReactionsLabel: 反应次数
+			CodexTitle: "六大元素连锁反应图鉴"
+			CodexWildfire: "野火蔓延：烈焰命中草丛后沿相邻草丛扩散（受圈数上限限制）。"
+			CodexVine: "荆棘燃爆：烈焰命中藤蔓或被缠绕目标触发范围引爆。"
+			CodexFrost: "寒霜碎裂：叠满 3 层寒霜或再次命中冻结目标造成碎裂伤害。"
+			CodexSteam: "蒸气云：烈焰遇水或寒霜灭火生成临时蒸气。"
+			CodexChasm: "界跃坠渊：将敌人震退至深渊格可直接秒杀。"
+			CodexWallSlam: "界跃撞墙：将敌人撞向石墙或棋盘边缘造成额外伤害与晕眩。"
+			CodexHotkey: "提示：随时按 K 或合成「随身星盘」开启界面。"
+			AboutBody: "碎界：元素法杖与随身星盘 v0.1.0（Hoshivel，Apache-2.0）"
+			AboutNote: "外部链接经白名单严格校验，需二次确认后才会打开。"
+			LinkWebsite: 碎界官网
+			LinkDemo: 网页免登录试玩
+			LinkSrMc: "Minecraft (sr-mc)"
+			LinkSrMini: "2D 微缩版 (sr-mini)"
+			LinkSrWallpaper: "互动壁纸 (sr-wallpaper)"
+			LinkIssues: 问题反馈
+			LinkHint: "点击上方链接以预览网址，再决定是否打开。"
+			LinkConfirmPrompt: "即将打开外部网址："
+			LinkConfirmOpen: 确认并打开
+			LinkConfirmCancel: 取消
+		}
+	}
+}

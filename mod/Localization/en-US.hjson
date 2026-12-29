@@ -1,0 +1,130 @@
+Mods: {
+	SrTerraria: {
+		Items: {
+			FlameRuneStaff: {
+				DisplayName: Flame Rune Staff
+				Tooltip: "Ignites grass and vines (ring-capped), detonates poisoned targets, evaporates liquid into steam, and melts ice."
+			}
+			FrostRuneStaff: {
+				DisplayName: Frost Rune Staff
+				Tooltip: "Freezes water into temporary ice bridges, extinguishes flames into steam, and shatters chilled foes."
+			}
+			WallRuneStaff: {
+				DisplayName: Wall Rune Staff
+				Tooltip: "Summons a temporary 3-high stone brick barrier that safely restores original terrain."
+			}
+			VineRuneStaff: {
+				DisplayName: Vine Rune Staff
+				Tooltip: "Conjures temporary thorn snares that slow and poison foes, priming Vine Burn Detonation."
+			}
+			RiftRuneStaff: {
+				DisplayName: Rift Rune Staff
+				Tooltip: "Unleashes a directional knockback pulse with wall-slam bonus damage and stun."
+			}
+			ShatteredAstrolabeItem: {
+				DisplayName: Shattered Astrolabe
+				Tooltip: "Opens the standalone 6x6 Shattered Astrolabe board (hotkey K)."
+			}
+		}
+
+		Configs: {
+			SrTerrariaConfig: {
+				DisplayName: Shattered Realms Server Config
+
+				Headers: {
+					Terrain: Safe Terrain Restoration
+				}
+
+				SafeTerrainRestore: {
+					Label: Safe Terrain Restore
+					Tooltip: "Automatically restores temporary walls, ice bridges, steam clouds, and vines after their duration."
+				}
+
+				MaxTempTiles: {
+					Label: Max Temporary Tiles
+					Tooltip: "Maximum number of tracked temporary tiles before oldest entries restore automatically."
+				}
+
+				MaxWildfireRing: {
+					Label: Max Wildfire Ring
+					Tooltip: "Maximum spread radius for Flame Rune Staff wildfire reactions."
+				}
+			}
+
+			SrTerrariaClientConfig: {
+				DisplayName: Shattered Realms Client Config
+
+				Headers: {
+					About: Astrolabe & Hints
+				}
+
+				ShowAstrolabeHint: {
+					Label: Show Astrolabe Hint
+					Tooltip: "Displays a short chat reminder about hotkey K when entering a world."
+				}
+			}
+		}
+
+		Keybinds: {
+			OpenAstrolabe: {
+				DisplayName: Open Shattered Astrolabe
+			}
+		}
+
+		Messages: {
+			WelcomeHint: "[Shattered Realms] Press K or use the Shattered Astrolabe to open the 6x6 elemental board."
+		}
+
+		UI: {
+			Title: Shattered Astrolabe
+			TabBoard: "> Astrolabe"
+			TabCodex: "* Codex"
+			TabAbout: "@ About & Links"
+			PuzzlesHeader: "Puzzles (1-2 Moves)"
+			EndlessButton: Endless Wave
+			EndlessStarted: "Endless wave ready. Defeat all foes to draft 1 of 3 relics."
+			ResetButton: Reset
+			ResetDone: "Board reset."
+			RunesHeader: Elemental Runes
+			RuneFlame: Flame
+			RuneFrost: Frost
+			RuneWall: Wall
+			RuneVine: Vine
+			RuneRift: Rift
+			DirectionHeader: Rift Direction
+			RelicDraftHeader: "Draft 1 Relic"
+			RelicWildfireAmp: "Wildfire Amp (+2 Ring / +3 Det.)"
+			RelicPermafrostShatter: "Permafrost Shatter (+3 Shatter)"
+			RelicGaleStride: "Gale Stride (+2 Moves/Wave)"
+			RelicDoubleKnockback: "Double Knockback (+2 Rift Dist.)"
+			RelicApplied: "Relic equipped. Next wave started."
+			ModePuzzle: Puzzle
+			ModeEndless: Endless
+			StateSolved: "[SOLVED]"
+			StateDefeated: "[DEFEATED]"
+			MovesLabel: Moves
+			ScoreLabel: Score
+			ReactionsLabel: Reactions
+			CodexTitle: "Elemental Reactions Reference"
+			CodexWildfire: "Wildfire Spread: Flame on Grass chains across adjacent Grass (ring-capped)."
+			CodexVine: "Vine Burn Detonation: Flame on Vine or snared foe erupts for bonus AoE."
+			CodexFrost: "Freeze & Shatter: 3 chill stacks or Frost on frozen foe deals shatter bonus."
+			CodexSteam: "Steam Cloud: Flame on Water or Frost on Fire raises temporary Steam."
+			CodexChasm: "Rift Chasm Kill: Push an enemy into a Chasm tile for an instant kill."
+			CodexWallSlam: "Rift Wall Slam: Slam an enemy into Stone or board edge for bonus damage + stun."
+			CodexHotkey: "Tip: Press K anytime or craft the Shattered Astrolabe item."
+			AboutBody: "Shattered Realms: Elemental Staves v0.1.0 (Hoshivel, Apache-2.0)"
+			AboutNote: "External links open only allowlisted HTTPS URLs after confirmation."
+			LinkWebsite: Official Website
+			LinkDemo: Free Web Demo
+			LinkSrMc: "Minecraft (sr-mc)"
+			LinkSrMini: "2D Mini (sr-mini)"
+			LinkSrWallpaper: "Wallpaper (sr-wallpaper)"
+			LinkIssues: Report Issue
+			LinkHint: "Select any link above to preview its URL before opening."
+			LinkConfirmPrompt: "Open external URL:"
+			LinkConfirmOpen: Confirm & Open
+			LinkConfirmCancel: Cancel
+		}
+	}
+}

@@ -1,0 +1,11 @@
+dist/
+bin/
+obj/
+node_modules/
+*.tmod
+*.log
+TestResults/
+*.sarif
+.vs/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,34 @@
+# AGENTS.md — sr-terraria（公開）
+
+本檔是給人類與自動化開發代理的公開倉庫協作指南。
+
+## 1. 入場閱讀順序
+
+1. `README.md` — 本倉庫定位、核心特色與驗證狀態表。
+2. `src/SrTerraria.Core/` — 零相依、確定性的 .NET 8 核心引擎（6×6 碎界星盤、安全地形復原、外部連結白名單）。
+3. `mod/` — tModLoader 1.4.4 模組原始碼、在地化與貼圖（刻意不加入 `SrTerraria.sln`，以維持無 Terraria DLL 的乾淨建置與 CI）。
+4. `docs/publishing.md` — 本機 tModLoader 1.4.4 編譯 `.tmod` 與 Steam Workshop 上架流程。
+
+## 2. 驗證
+
+改動後依序執行以下指令，全部通過再提交：
+
+```sh
+dotnet build SrTerraria.sln --configuration Release
+dotnet test SrTerraria.sln --configuration Release --no-build
+node scripts/gen-assets.mjs --check
+node scripts/verify-mod.mjs
+```
+
+- `SrTerraria.sln` **不得** 加入 `mod/SrTerraria.csproj`。
+- `package.json` 必須維持零相依（無 `dependencies`、`devDependencies`、`peerDependencies`）。
+- 貼圖必須由 `node scripts/gen-assets.mjs` 決定性產生，且通過 `--check`。
+
+## 3. 公開倉庫規則
+
+- **本倉庫為公開倉庫**，採 Apache-2.0 授權。不得提交私有拓撲、內網位址、金鑰、權杖、未公開設定或任何具版權的 Terraria／tModLoader 二進位檔／DLL。
+- **核心引擎確定性**：`src/SrTerraria.Core/` 不得使用未種子的 `new Random()`、`Math.random` 或 `DateTime.Now`。
+- **tModLoader 1.4.4 API 衛生**：`mod/` 不得使用已淘汰的 1.3 API（例如 `.active()`、`.lava()`、`tile.type`、`tile.liquid`、`Main.PlaySound`、`OnClick`、`[Label(...)]`、`[Tooltip(...)]`）。
+- **四語完整對齊**：`mod/Localization/{en-US,zh-Hans,zh-Hant,ja-JP}.hjson` 必須保持 100% 鍵值對齊，且覆蓋所有 C# 程式碼引用的 `Mods.SrTerraria.*` 鍵。
+- **文件與註解**：文件以正體中文為主，程式碼註解使用英文。
+- **誠實標示驗證狀態**：未在真實 Terraria + tModLoader 1.4.4 客戶端完成編譯與啟動試玩前，不得宣稱已完成實機驗證。
