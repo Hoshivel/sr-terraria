@@ -1,0 +1,130 @@
+Mods: {
+	SrTerraria: {
+		Items: {
+			FlameRuneStaff: {
+				DisplayName: 烈焔のルーン杖
+				Tooltip: "草や蔦に点火し（延焼範囲上限あり）、毒状態の敵を起爆し、液体を蒸気へ変え氷を溶かします。"
+			}
+			FrostRuneStaff: {
+				DisplayName: 氷霜のルーン杖
+				Tooltip: "水面を一時的な氷の橋に変え、炎を消して蒸気を起こし、凍結した敵を粉砕します。"
+			}
+			WallRuneStaff: {
+				DisplayName: 築壁のルーン杖
+				Tooltip: "高さ3マスの一時的な石レンガ壁を召喚し、時間経過で元の地形へ安全に復元します。"
+			}
+			VineRuneStaff: {
+				DisplayName: 荊棘のルーン杖
+				Tooltip: "一時的な荊の罠を展開して敵を減速・毒状態にし、烈焔での起爆に繋げます。"
+			}
+			RiftRuneStaff: {
+				DisplayName: 界躍のルーン杖
+				Tooltip: "指定方向へノックバック衝撃波を放ち、壁激突で追加ダメージとスタンを与えます。"
+			}
+			ShatteredAstrolabeItem: {
+				DisplayName: 碎界の星盤
+				Tooltip: "独立した6×6の「碎界星盤」ボードを開きます（キー: K）。"
+			}
+		}
+
+		Configs: {
+			SrTerrariaConfig: {
+				DisplayName: 碎界サーバー設定
+
+				Headers: {
+					Terrain: 安全な地形復元
+				}
+
+				SafeTerrainRestore: {
+					Label: 安全な地形復元を有効化
+					Tooltip: "一時的な壁・氷の橋・蒸気・荊を期限後に元の地形へ自動で復元します。"
+				}
+
+				MaxTempTiles: {
+					Label: 一時タイル追跡上限
+					Tooltip: "同時に追跡する一時タイルの上限。超過時は古い順に復元されます。"
+				}
+
+				MaxWildfireRing: {
+					Label: 延焼半径上限
+					Tooltip: "烈焔のルーン杖による延焼拡散の最大半径です。"
+				}
+			}
+
+			SrTerrariaClientConfig: {
+				DisplayName: 碎界クライアント設定
+
+				Headers: {
+					About: 星盤とヒント
+				}
+
+				ShowAstrolabeHint: {
+					Label: 星盤ヒントを表示
+					Tooltip: "ワールド参加時にキー K の案内メッセージをチャットへ表示します。"
+				}
+			}
+		}
+
+		Keybinds: {
+			OpenAstrolabe: {
+				DisplayName: 碎界星盤を開く
+			}
+		}
+
+		Messages: {
+			WelcomeHint: "[碎界] Kキーまたは「碎界の星盤」で独立した6×6の元素ボードを開けます。"
+		}
+
+		UI: {
+			Title: 碎界星盤
+			TabBoard: "> 星盤ボード"
+			TabCodex: "* 元素図鑑"
+			TabAbout: "@ 碎界について"
+			PuzzlesHeader: "パズル（1〜2手）"
+			EndlessButton: 無限ウェーブ
+			EndlessStarted: "無限ウェーブ開始。敵を全滅させるとレリック3択が出現します。"
+			ResetButton: リセット
+			ResetDone: "ボードをリセットしました。"
+			RunesHeader: 元素ルーン
+			RuneFlame: 烈焔
+			RuneFrost: 氷霜
+			RuneWall: 築壁
+			RuneVine: 荊棘
+			RuneRift: 界躍
+			DirectionHeader: 界躍方向
+			RelicDraftHeader: "レリックを1つ選択"
+			RelicWildfireAmp: "烈火増幅 (+2範囲 / +3起爆)"
+			RelicPermafrostShatter: "永久凍土粉砕 (+3粉砕)"
+			RelicGaleStride: "疾風の歩み (毎波+2手)"
+			RelicDoubleKnockback: "倍距衝撃 (+2ノックバック)"
+			RelicApplied: "レリックを適用し、次のウェーブを開始しました。"
+			ModePuzzle: パズル
+			ModeEndless: 無限
+			StateSolved: "[クリア]"
+			StateDefeated: "[失敗]"
+			MovesLabel: 残り手数
+			ScoreLabel: スコア
+			ReactionsLabel: 反応数
+			CodexTitle: "6つの元素反応リファレンス"
+			CodexWildfire: "延焼: 草への烈焔は隣接する草へ連鎖します（範囲上限あり）。"
+			CodexVine: "荊起爆: 蔦または拘束中の敵に烈焔を当てると範囲起爆します。"
+			CodexFrost: "凍結粉砕: 寒気3スタック、または凍結中の敵への氷霜で粉砕ダメージ。"
+			CodexSteam: "蒸気雲: 水への烈焔、または炎への氷霜で一時的な蒸気を生成。"
+			CodexChasm: "奈落落とし: 敵を深淵タイルへ押し出すと即死させます。"
+			CodexWallSlam: "壁激突: 敵を石壁や端へ叩きつけると追加ダメージ＋スタン。"
+			CodexHotkey: "ヒント: いつでもKキー、または碎界の星盤から開けます。"
+			AboutBody: "碎界: 元素の杖と星盤 v0.1.0 (Hoshivel, Apache-2.0)"
+			AboutNote: "外部リンクは許可リスト検証と確認後にのみ開きます。"
+			LinkWebsite: 公式サイト
+			LinkDemo: 無料ブラウザ体験版
+			LinkSrMc: "Minecraft (sr-mc)"
+			LinkSrMini: "2Dミニ版 (sr-mini)"
+			LinkSrWallpaper: "インタラクティブ壁紙"
+			LinkIssues: 不具合報告
+			LinkHint: "上のリンクをクリックするとURLを確認できます。"
+			LinkConfirmPrompt: "外部URLを開きますか:"
+			LinkConfirmOpen: 確認して開く
+			LinkConfirmCancel: キャンセル
+		}
+	}
+}

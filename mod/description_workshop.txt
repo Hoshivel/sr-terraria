@@ -1,0 +1,20 @@
+[h1]Shattered Realms: Elemental Staves (v0.1.0)[/h1]
+Bring elemental terrain tactics and the standalone 6x6 [b]Shattered Astrolabe[/b] mini-game into Terraria (tModLoader 1.4.4).
+
+[h2]Key Features[/h2]
+[list]
+[*] [b]5 Elemental Rune Staves[/b]: Flame (wildfire & vine detonation), Frost (ice bridge & shatter), Wall (temporary stone barrier), Vine (thorn snare), and Rift (directional knockback & wall slam).
+[*] [b]6 Elemental Reactions[/b]: Wildfire Spread, Vine Burn Detonation, Frost Freeze & Shatter, Steam Cloud, Rift Chasm Kill, and Rift Wall Slam.
+[*] [b]Standalone Shattered Astrolabe (Hotkey: K)[/b]: 6 handcrafted 1-2 move puzzles covering every reaction, plus a deterministic Endless Wave mode with 3-pick-1 Relic Drafts.
+[*] [b]Safe Terrain Restoration[/b]: Temporary walls, ice bridges, steam clouds, and vines restore native terrain automatically and persist cleanly across world save/load. Never overwrites chests or frame-important multi-tiles.
+[*] [b]4 Locales[/b]: en-US, zh-Hans, zh-Hant, and ja-JP with full key parity.
+[/list]
+
+[h2]Ecosystem Links[/h2]
+[list]
+[*] Official Site: https://sr.hoshivel.com/?utm_source=sr_terraria&utm_medium=workshop
+[*] Free Browser Demo: https://demo.sr.hoshivel.com/?utm_source=sr_terraria&utm_medium=workshop
+[*] Source Code (Apache-2.0): https://github.com/Hoshivel/sr-terraria
+[/list]
+
+[i]Note: This open-source fan/ecosystem mod is developed independently for tModLoader 1.4.4 and does not bundle any copyrighted Terraria or tModLoader binaries.[/i]

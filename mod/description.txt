@@ -1,0 +1,10 @@
+Shattered Realms: Elemental Staves (v0.1.0) brings 5 elemental rune staves, 6 terrain reactions, and the standalone 6x6 Shattered Astrolabe puzzle & endless wave board (press K or use the Shattered Astrolabe item).
+
+Features:
+- Flame, Frost, Wall, Vine, and Rift rune staves with safe temporary terrain restoration.
+- 6 elemental reactions: Wildfire Spread, Vine Burn Detonation, Frost Freeze & Shatter, Steam Cloud, Rift Chasm Kill, and Rift Wall Slam.
+- Standalone 6x6 Shattered Astrolabe GUI with 6 handcrafted 1-2 move puzzles and deterministic Endless Wave mode with 3-pick-1 relic drafts.
+- 4 languages: English, Simplified Chinese, Traditional Chinese, and Japanese.
+
+Official Site: https://sr.hoshivel.com/?utm_source=sr_terraria&utm_medium=mod_about
+Web Demo: https://demo.sr.hoshivel.com/?utm_source=sr_terraria&utm_medium=mod_about
