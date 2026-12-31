@@ -23,7 +23,37 @@ Mods: {
 			}
 			ShatteredAstrolabeItem: {
 				DisplayName: 随身星盘
-				Tooltip: "开启独立的 6×6「碎界星盘」棋盘（快捷键 K）。"
+				Tooltip: "开启自绘 2.5D「碎界星盘」画布（快捷键 K）：《星途破局 1.0》与 8 关元素炼金试炼。"
+			}
+			AstralSandboxTableItem: {
+				DisplayName: 星盘沙盘桌
+				Tooltip: "可放置的 3×2 黑曜镶金祭坛，上方浮现全息「碎界树」投影；右键开启碎界星盘。"
+			}
+			FrostMirrorAccessory: {
+				DisplayName: 霜镜遗物
+				Tooltip: "+4 防御、免疫冷冻与冻结；受击时反击寒霜并强化寒霜符印法杖。"
+			}
+			PhoenixAshAccessory: {
+				DisplayName: 凤凰余烬
+				Tooltip: "抗熔岩与燃烧免疫；生命低于 35% 时触发余烬爆发并回复 25 生命（冷却 20 秒）。"
+			}
+			RiftCompassAccessory: {
+				DisplayName: 界跃罗盘
+				Tooltip: "+14% 移动速度并免疫击退；强化界跃符印法杖的震退距离与撞墙伤害。"
+			}
+			BriarCrownAccessory: {
+				DisplayName: 荆棘冠冕
+				Tooltip: "+3 生命再生与 35% 荆棘反伤；延长荆棘符印法杖的剧毒与缠绕效果。"
+			}
+			AstralPrismAccessory: {
+				DisplayName: 星界棱镜
+				Tooltip: "+40 最大魔力、-10% 魔力消耗、+8% 魔法伤害、+5% 魔法暴击，并共振所有元素法杖。"
+			}
+		}
+
+		Tiles: {
+			AstralSandboxTableTile: {
+				MapEntry: 星盘沙盘桌
 			}
 		}
 
@@ -60,7 +90,7 @@ Mods: {
 
 				ShowAstrolabeHint: {
 					Label: 显示星盘快捷键提示
-					Tooltip: "进入世界时在聊天栏提示按 K 开启随身星盘。"
+					Tooltip: "进入世界时在聊天栏提示按 K 或右键「星盘沙盘桌」开启界面。"
 				}
 			}
 		}
@@ -72,59 +102,173 @@ Mods: {
 		}
 
 		Messages: {
-			WelcomeHint: "[碎界] 按 K 或使用「随身星盘」即可开启独立的 6×6 元素棋盘。"
+			WelcomeHint: "[碎界 v1.0.0] 按 K、使用「随身星盘」或右键「星盘沙盘桌」开启自绘 2.5D 碎界星盘。"
 		}
 
 		UI: {
 			Title: 碎界星盘
-			TabBoard: "> 碎界星盘"
-			TabCodex: "* 元素图鉴"
-			TabAbout: "@ 关于碎界 & 导航"
-			PuzzlesHeader: "解谜关卡（1–2 步）"
-			EndlessButton: 无尽波次
-			EndlessStarted: "无尽波次已开始，击败所有敌人即可触发 3 选 1 遗物。"
-			ResetButton: 重置
-			ResetDone: "棋盘已重置。"
+			TabExpedition: "星途破局 1.0"
+			TabTrials: "元素炼金试炼（8 关）"
+			TabCodex: "星枢图鉴与生态导航"
+			FooterHint: "左键操作｜右键取消选取或旋转界跃方向｜实时同步泰拉瑞亚所处生态群系"
+			DraftHeader: "从 5 位碎界英雄中挑选 3 位出征 — 碎界树星图远征"
+			BiomeResonanceLabel: 实时生态群系共振
+			DraftPicked: "[已入队]"
+			DraftPick: "选择英雄"
+			LaunchExpedition: "启程进入星图"
+			ConstellationReady: "碎界树十节点星图已展开，请选择发光节点。"
+			CoinsLabel: 星币
+			RelicsLabel: 遗物
+			NewRunButton: "开启新远征"
+			EnergyLabel: 灵能
+			MoveButton: "手动移动 (BFS)"
+			UltButton: "终极技"
+			DirectionHeader: 界跃方向
+			HighGroundHint: "高地攻击 +25% 伤害（沙漠生态 +35%）"
+			EndTurnButton: "结束回合"
+			NextTurnToast: "敌方回合结束，已抽取新手牌。"
+			NotEnoughEnergy: "灵能不足，无法打出此牌。"
+			MovedToast: "英雄已移动至目标格。"
+			CardPlayedToast: "战术牌已施放。"
+			RewardHeader: "战胜收获 — 挑选战术牌或遗物"
+			ContinueButton: "返回碎界树星图"
+			EventTitle: "碎界树神龛奇遇"
+			EventDesc: "全息枝叶间凝结着微光露滴，请选择你的回应："
+			EventChoiceDew: "饮下碎界树露：全队回复 +12 HP 并获得 +25 星币"
+			EventChoiceForge: "淬炼星盘牌组：强化 1 张牌 (+)，全队损失 5 HP"
+			EventChoiceVault: "开启封印遗物匣：获得 1 枚随机遗物（+40 分）"
+			ShopTitle: "星使商铺"
+			ShopHealButton: "野炊盛宴：全队回复 +14 HP (25 星币)"
+			ShopUpgradeButton: "星炉强化：升级 1 张战术牌 (30 星币)"
+			RestTitle: "碎界树营火"
+			RestHealButton: "休整回春（全队回复 35% HP）"
+			RestUpgradeButton: "星火锻造（升级 1 张战术牌）"
+			VictoryTitle: "星辰巨像已击破 — 星途破局远征凯旋！"
+			DefeatTitle: "小队全灭 — 远征结束"
+			ScoreLabel: 分数
+			PhoenixBadge: "被动：凤凰涅槃"
+			TrialsHeader: "元素炼金试炼（满星 24★）"
+			MovesLabel: 剩余步数
 			RunesHeader: 元素符印
 			RuneFlame: 烈焰
 			RuneFrost: 寒霜
 			RuneWall: 筑墙
 			RuneVine: 荆棘
 			RuneRift: 界跃
-			DirectionHeader: 界跃方向
-			RelicDraftHeader: "选择 1 枚遗物"
-			RelicWildfireAmp: "野火增幅（+2 圈 / +3 引爆）"
-			RelicPermafrostShatter: "永冻碎裂（+3 碎裂伤害）"
-			RelicGaleStride: "疾风步（每波 +2 步数）"
-			RelicDoubleKnockback: "倍距震退（+2 界跃距离）"
-			RelicApplied: "遗物已装备，下一波已开始。"
-			ModePuzzle: 解谜
-			ModeEndless: 无尽
+			UndoButton: 撤销一步
+			UndoDone: "已撤销上一步操作。"
+			ResetButton: 重置试炼
+			ResetDone: "试炼已重置。"
 			StateSolved: "[已通关]"
-			StateDefeated: "[失败]"
-			MovesLabel: 剩余步数
-			ScoreLabel: 分数
-			ReactionsLabel: 反应次数
 			CodexTitle: "六大元素连锁反应图鉴"
-			CodexWildfire: "野火蔓延：烈焰命中草丛后沿相邻草丛扩散（受圈数上限限制）。"
-			CodexVine: "荆棘燃爆：烈焰命中藤蔓或被缠绕目标触发范围引爆。"
-			CodexFrost: "寒霜碎裂：叠满 3 层寒霜或再次命中冻结目标造成碎裂伤害。"
-			CodexSteam: "蒸气云：烈焰遇水或寒霜灭火生成临时蒸气。"
-			CodexChasm: "界跃坠渊：将敌人震退至深渊格可直接秒杀。"
-			CodexWallSlam: "界跃撞墙：将敌人撞向石墙或棋盘边缘造成额外伤害与晕眩。"
-			CodexHotkey: "提示：随时按 K 或合成「随身星盘」开启界面。"
-			AboutBody: "碎界：元素法杖与随身星盘 v0.1.0（Hoshivel，Apache-2.0）"
-			AboutNote: "外部链接经白名单严格校验，需二次确认后才会打开。"
-			LinkWebsite: 碎界官网
+			CodexWildfire: "野火蔓延：烈焰命中草丛／藤蔓沿相邻草丛扩散（受圈数上限限制）。"
+			CodexVine: "荆棘燃爆：烈焰命中藤蔓或缠绕／定身敌人触发范围引爆。"
+			CodexFrost: "寒霜冻结碎裂：叠满 3 层寒霜触发冻结并爆发碎裂额外伤害。"
+			CodexSteam: "蒸气云热冲击：烈焰遇水或寒霜灭火生成蒸气并造成额外冲击伤害。"
+			CodexChasm: "界跃坠渊：将一般敌人震退至深渊格直接秒杀。"
+			CodexWallSlam: "界跃撞墙：将敌人撞向石墙或边界造成额外伤害与晕眩。"
+			CodexBiomesTitle: "泰拉瑞亚六大生态群系实时共振"
+			CodexHotkey: "提示：按 K、使用「随身星盘」或右键「星盘沙盘桌」皆可开启。"
+			AboutBody: "碎界：元素法杖与星盘 v1.0.0（Hoshivel，Apache-2.0）"
+			AboutNote: "外部链接仅允许官方白名单 HTTPS 网址，并经二次确认才打开。"
 			LinkDemo: 网页免登录试玩
+			LinkWebsite: 碎界官网
+			LinkHoshivel: Hoshivel 入口
+			LinkRepo: "GitHub (sr-terraria)"
 			LinkSrMc: "Minecraft (sr-mc)"
 			LinkSrMini: "2D 微缩版 (sr-mini)"
 			LinkSrWallpaper: "互动壁纸 (sr-wallpaper)"
 			LinkIssues: 问题反馈
-			LinkHint: "点击上方链接以预览网址，再决定是否打开。"
-			LinkConfirmPrompt: "即将打开外部网址："
+			LinkHint: "点击上方链接以预览完整网址，再决定是否打开。"
+			LinkConfirmPrompt: "请二次确认即将打开的外部 HTTPS 网址："
 			LinkConfirmOpen: 确认并打开
 			LinkConfirmCancel: 取消
+			HeroHakuto: 白棠
+			HeroSekien: 赤焰
+			HeroShadow: 暗影
+			HeroAoiro: 青萝
+			HeroKaijin: 灰烬
+			HeroHakutoRole: "冰霜控制・治疗"
+			HeroSekienRole: "烈焰先锋・涅槃"
+			HeroShadowRole: "虚空界跃刺客"
+			HeroAoiroRole: "荆棘剧毒游侠"
+			HeroKaijinRole: "灰雾筑垒策士"
+			UltHakuto: "终极技：白棠花开"
+			UltSekien: "终极技：炎阳超新星"
+			UltShadow: "终极技：群影吞噬"
+			UltAoiro: "终极技：青棘毒雨"
+			UltKaijin: "终极技：灰雾穹垒"
+			BiomeForest: 森林
+			BiomeSnow: 雪原
+			BiomeJungle: 丛林
+			BiomeDesert: 沙漠
+			BiomeCorruption: 腐化／猩红
+			BiomeUnderworld: 地狱
+			BiomeForestDesc: "第 1 回合 +1 灵能（碎界树调和）"
+			BiomeSnowDesc: "寒霜 +1 层、碎裂伤害 +3"
+			BiomeJungleDesc: "剧毒 +2、荆棘燃爆 +3"
+			BiomeDesertDesc: "高地增伤 +35%、烈焰 +1"
+			BiomeCorruptionDesc: "界跃距离 +1、易伤 +1 回合"
+			BiomeUnderworldDesc: "烈焰伤害 +3、野火圈数 +1"
+			NodeSkirmish: 遭遇战
+			NodeElite: 精英战
+			NodeEvent: 奇遇神龛
+			NodeShop: 星使商铺
+			NodeRelic: 遗物库
+			NodeRest: 营火休整
+			NodeBoss: "星辰巨像"
+			Card_EmberBolt: 余烬火矢
+			Card_WildfireWave: 野火涌浪
+			Card_CinderDetonate: 烬核引爆
+			Card_SolarFlare: 炎阳耀斑
+			Card_FrostLance: 寒锋冰锥
+			Card_GlacialNova: 永冻新星
+			Card_PermafrostWard: 冰晶守护
+			Card_ShatterSpike: 碎冰穿刺
+			Card_RiftPulse: 界跃冲击
+			Card_ShadowStep: 影步折跃
+			Card_VoidMark: 虚空印记
+			Card_AbyssalPull: 深渊牵引
+			Card_BriarSnare: 荆棘缠绕
+			Card_VenomDart: 毒刺连射
+			Card_ThornBloom: 繁棘绽放
+			Card_SporeCloud: 毒孢迷雾
+			Card_BastionRaise: 筑垒升壁
+			Card_AshVeil: 灰雾护幕
+			Card_StarlightMend: 白莲圣咏
+			Card_TectonicSlam: 岩震重击
+			Card_HighGroundLeap: 登高跃升
+			Card_AstrolabeSurge: 星盘涌动
+			Card_ElementalConduit: 元素导流
+			Card_StarfallBeam: 星陨光束
+			ExpRelic_FrostMirror: 霜镜
+			ExpRelic_PhoenixAsh: 凤凰余烬
+			ExpRelic_RiftCompass: 界跃罗盘
+			ExpRelic_BriarCrown: 荆棘冠冕
+			ExpRelic_AstralPrism: 星界棱镜
+			ExpRelic_HighlandCrest: 高地徽章
+			ExpRelic_StarwoodBark: 星木树皮
+			ExpRelic_CinderLens: 余烬透镜
+			ExpRelic_ObsidianIdol: 黑曜石偶
+			ExpRelic_MoonlitDew: 月华露
+			ExpRelic_ShatteredHourglass: 碎界沙漏
+			ExpRelic_WorldTreeSeed: 碎界树种子
+			TrialTitle_0: "野火连桥"
+			TrialHint_0: "先在 (3,2) 空地施放荆棘搭桥，再对 (2,2) 施放烈焰点燃整条火路击败两名敌人。"
+			TrialTitle_1: "荆棘燃爆"
+			TrialHint_1: "先以荆棘缠绕 (3,3) 的敌人，再用烈焰直接引爆完成斩杀。"
+			TrialTitle_2: "永冻连锁"
+			TrialHint_2: "对 (2,2) 连续施放两次寒霜冻结水面并叠满 3 层寒霜触发碎裂爆发。"
+			TrialTitle_3: "蒸气热冲击"
+			TrialHint_3: "先对 (2,2) 草丛施放烈焰点燃东侧草链，再以寒霜灭火触发蒸气热冲击。"
+			TrialTitle_4: "双渊界跃"
+			TrialHint_4: "以向东的界跃将两名重甲敌人分别震退坠入东侧双深渊。"
+			TrialTitle_5: "黑曜撞墙"
+			TrialHint_5: "先于 (4,3) 筑墙升起石壁，再从 (2,3) 向东施放界跃将敌人撞墙击杀。"
+			TrialTitle_6: "三元斩杀"
+			TrialHint_6: "3 步清场：寒霜碎裂 (1,1)、向东界跃将 (4,1) 推落深渊、烈焰引爆 (2,4)。"
+			TrialTitle_7: "碎界汇聚"
+			TrialHint_7: "先以荆棘与烈焰引爆 (4,2) 清除东翼，再将 (2,2) 向南界跃推落深渊。"
 		}
 	}
 }

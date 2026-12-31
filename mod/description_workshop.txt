@@ -1,20 +1,23 @@
-[h1]Shattered Realms: Elemental Staves (v0.1.0)[/h1]
-Bring elemental terrain tactics and the standalone 6x6 [b]Shattered Astrolabe[/b] mini-game into Terraria (tModLoader 1.4.4).
+[h1]Shattered Realms: Elemental Staves & Astrolabe (v1.0.0)[/h1]
+Bring Shattered Realms tactical deckbuilding, elemental terrain alchemy, craftable accessory relics, and the placeable [b]Astral Sandbox Table[/b] into Terraria (tModLoader 1.4.4).
 
-[h2]Key Features[/h2]
+[h2]What's New in v1.0.0[/h2]
 [list]
-[*] [b]5 Elemental Rune Staves[/b]: Flame (wildfire & vine detonation), Frost (ice bridge & shatter), Wall (temporary stone barrier), Vine (thorn snare), and Rift (directional knockback & wall slam).
-[*] [b]6 Elemental Reactions[/b]: Wildfire Spread, Vine Burn Detonation, Frost Freeze & Shatter, Steam Cloud, Rift Chasm Kill, and Rift Wall Slam.
-[*] [b]Standalone Shattered Astrolabe (Hotkey: K)[/b]: 6 handcrafted 1-2 move puzzles covering every reaction, plus a deterministic Endless Wave mode with 3-pick-1 Relic Drafts.
-[*] [b]Safe Terrain Restoration[/b]: Temporary walls, ice bridges, steam clouds, and vines restore native terrain automatically and persist cleanly across world save/load. Never overwrites chests or frame-important multi-tiles.
-[*] [b]4 Locales[/b]: en-US, zh-Hans, zh-Hant, and ja-JP with full key parity.
+[*] [b]Bespoke SpriteBatch 2.5D Astrolabe Canvas (Hotkey: K)[/b]: Hand-crafted Celestial-Atlas pixel-art atlas ([code]AstralSheet.png[/code]) with elevated 2.5D tiles, hero/enemy sprites, HP/Shield/Ult bars, hover previews, and tactical card trays.
+[*] [b]Mode 1 — Starway Breakthrough 1.0 (5-Hero Tactical Roguelike)[/b]: Draft 3 of 5 Shattered Realms heroes (Hakuto, Sekien, Shadow, Aoiro, Kaijin), traverse a 10-node branching Shattered Realms Tree Constellation, fight with manual BFS movement, High-Ground +25%, Hero Ultimates (0–100%), Burn/Frost/3-stack Freeze+Shatter/Poison/Root/Vulnerable/Phoenix Rebirth, 24 upgradeable cards, 12 relics, and the Star Colossus Boss — synced live with your current Terraria Biome!
+[*] [b]Mode 2 — Elemental Alchemy Trials (8 Stages, 24/24★)[/b]: 8 deterministic Par-scored puzzles with full Undo/Reset, verified exhaustively for zero sub-par shortcuts.
+[*] [b]Placeable Astral Sandbox Table[/b]: 3×2 gilded obsidian workbench that projects an animated floating holographic Shattered Realms Tree above it and opens the Astrolabe on right-click.
+[*] [b]5 Elemental Accessory Relics[/b]: Frost Mirror, Phoenix Ash, Rift Compass, Briar Crown, and Astral Prism — craftable in-world with authentic Terraria combat synergies.
+[*] [b]5 Elemental Rune Staves & Safe Terrain Restoration[/b]: Flame, Frost, Wall, Vine, and Rift staves with server-authoritative multiplayer packets and save/load persisted restoration that never overwrites chests or multi-tiles.
+[*] [b]4 Locales[/b]: en-US, zh-Hans, zh-Hant, and ja-JP with 100% exact key parity.
 [/list]
 
 [h2]Ecosystem Links[/h2]
 [list]
 [*] Official Site: https://sr.hoshivel.com/?utm_source=sr_terraria&utm_medium=workshop
 [*] Free Browser Demo: https://demo.sr.hoshivel.com/?utm_source=sr_terraria&utm_medium=workshop
+[*] Hoshivel Portal: https://hoshivel.com/?utm_source=sr_terraria&utm_medium=workshop
 [*] Source Code (Apache-2.0): https://github.com/Hoshivel/sr-terraria
 [/list]
 
-[i]Note: This open-source fan/ecosystem mod is developed independently for tModLoader 1.4.4 and does not bundle any copyrighted Terraria or tModLoader binaries.[/i]
+[i]Note: This open-source ecosystem mod is developed independently for tModLoader 1.4.4 and bundles zero copyrighted Terraria or tModLoader binaries.[/i]

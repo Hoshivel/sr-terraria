@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Zero-dependency verifier and deterministic mod-source packager for sr-terraria.
+// Zero-dependency verifier and deterministic mod-source packager for sr-terraria v1.0.0.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { generateAllAssets } from "./gen-assets.mjs";
+import { EXPECTED_ASSET_DIMENSIONS, generateAllAssets } from "./gen-assets.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
@@ -160,7 +160,6 @@ function walkFiles(dir, predicate = () => true) {
 }
 
 function buildDeterministicZip(entries) {
-  // Fixed DOS timestamp: 1980-01-01 00:00:00
   const dosTime = 0x0000;
   const dosDate = 0x0021;
   const localParts = [];
@@ -177,8 +176,8 @@ function buildDeterministicZip(entries) {
 
     const lfh = Buffer.alloc(30);
     lfh.writeUInt32LE(0x04034b50, 0);
-    lfh.writeUInt16LE(20, 4); // version needed
-    lfh.writeUInt16LE(0x0800, 6); // UTF-8 flag
+    lfh.writeUInt16LE(20, 4);
+    lfh.writeUInt16LE(0x0800, 6);
     lfh.writeUInt16LE(method, 8);
     lfh.writeUInt16LE(dosTime, 10);
     lfh.writeUInt16LE(dosDate, 12);
@@ -192,9 +191,9 @@ function buildDeterministicZip(entries) {
 
     const cdh = Buffer.alloc(46);
     cdh.writeUInt32LE(0x02014b50, 0);
-    cdh.writeUInt16LE(20, 4); // version made by
-    cdh.writeUInt16LE(20, 6); // version needed
-    cdh.writeUInt16LE(0x0800, 8); // UTF-8 flag
+    cdh.writeUInt16LE(20, 4);
+    cdh.writeUInt16LE(20, 6);
+    cdh.writeUInt16LE(0x0800, 8);
     cdh.writeUInt16LE(method, 10);
     cdh.writeUInt16LE(dosTime, 12);
     cdh.writeUInt16LE(dosDate, 14);
@@ -227,25 +226,25 @@ function buildDeterministicZip(entries) {
   return Buffer.concat([...localParts, centralDir, eocd]);
 }
 
-// 1. Verify PNG assets.
+// 1. Verify PNG assets & exact dimensions.
 const expectedAssets = generateAllAssets();
-const expectedDims = new Map([
-  ["mod/icon.png", [80, 80]],
-  ["mod/icon_small.png", [30, 30]],
-  ["mod/Content/Items/FlameRuneStaff.png", [32, 32]],
-  ["mod/Content/Items/FrostRuneStaff.png", [32, 32]],
-  ["mod/Content/Items/WallRuneStaff.png", [32, 32]],
-  ["mod/Content/Items/VineRuneStaff.png", [32, 32]],
-  ["mod/Content/Items/RiftRuneStaff.png", [32, 32]],
-  ["mod/Content/Items/ShatteredAstrolabeItem.png", [32, 32]],
-]);
 for (const [relPath, bytes] of expectedAssets.entries()) {
-  const [w, h] = expectedDims.get(relPath);
-  verifyPng(relPath, bytes, w, h);
+  const dims = EXPECTED_ASSET_DIMENSIONS.get(relPath);
+  if (!dims) {
+    fail(`Missing expected dimension entry for ${relPath}`);
+    continue;
+  }
+  verifyPng(relPath, bytes, dims[0], dims[1]);
 }
 
-// 2. Verify package.json and mod/build.txt.
+// 2. Verify package.json (zero deps), mod/build.txt, and csproj versions.
 const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, "package.json"), "utf8"));
+for (const depKey of ["dependencies", "devDependencies", "peerDependencies"]) {
+  if (pkg[depKey] && Object.keys(pkg[depKey]).length > 0) {
+    fail(`package.json must stay zero-dependency (found ${depKey})`);
+  }
+}
+
 const buildTxtPath = path.join(rootDir, "mod/build.txt");
 if (!fs.existsSync(buildTxtPath)) {
   fail("Missing mod/build.txt");
@@ -276,7 +275,36 @@ if (!fs.existsSync(buildTxtPath)) {
   }
 }
 
-// 3. Verify 4-locale HJSON key parity.
+for (const csprojRel of ["src/SrTerraria.Core/SrTerraria.Core.csproj", "mod/SrTerraria.csproj"]) {
+  const csprojText = fs.readFileSync(path.join(rootDir, csprojRel), "utf8");
+  const verMatch = csprojText.match(/<Version>([^<]+)<\/Version>/);
+  if (!verMatch || verMatch[1].trim() !== pkg.version) {
+    fail(`${csprojRel} <Version> (${verMatch ? verMatch[1] : "missing"}) != package.json (${pkg.version})`);
+  }
+}
+
+// 3. Verify 1:1 parity between src/SrTerraria.Core/**/*.cs and mod/SrTerraria.csproj Compile links.
+const coreDir = path.join(rootDir, "src/SrTerraria.Core");
+const coreRelFiles = walkFiles(coreDir, (f) => f.endsWith(".cs"))
+  .map((f) => path.relative(coreDir, f).replace(/\\/g, "/"))
+  .sort();
+
+const modCsprojText = fs.readFileSync(path.join(rootDir, "mod/SrTerraria.csproj"), "utf8");
+const linkedCoreFiles = [];
+for (const m of modCsprojText.matchAll(/<Compile\s+Include="\.\.\\src\\SrTerraria\.Core\\([^"]+)"\s+Link="Core\\([^"]+)"\s*\/>/g)) {
+  const incNorm = m[1].replace(/\\/g, "/");
+  const linkNorm = m[2].replace(/\\/g, "/");
+  if (incNorm !== linkNorm) {
+    fail(`mod/SrTerraria.csproj mismatched Core link: Include=${incNorm} vs Link=${linkNorm}`);
+  }
+  linkedCoreFiles.push(incNorm);
+}
+linkedCoreFiles.sort();
+if (JSON.stringify(coreRelFiles) !== JSON.stringify(linkedCoreFiles)) {
+  fail(`1:1 Core parity mismatch: src/SrTerraria.Core=[${coreRelFiles.join(", ")}] vs mod/SrTerraria.csproj=[${linkedCoreFiles.join(", ")}]`);
+}
+
+// 4. Verify 4-locale HJSON key parity.
 const locales = ["en-US", "zh-Hans", "zh-Hant", "ja-JP"];
 const localeMaps = new Map();
 for (const loc of locales) {
@@ -307,7 +335,7 @@ if (localeMaps.size === locales.length) {
   }
 }
 
-// 4. Verify C# hygiene & referenced localization keys.
+// 5. Verify C# hygiene, banned 1.3/1.4.3/network/Process.Start APIs, and ALL referenced + ModItem/ModTile localization keys.
 const csFiles = [
   ...walkFiles(path.join(rootDir, "src"), (f) => f.endsWith(".cs")),
   ...walkFiles(path.join(rootDir, "mod"), (f) => f.endsWith(".cs")),
@@ -329,9 +357,12 @@ for (const abs of csFiles) {
     if (/\bDateTimeOffset\b/.test(text)) fail(`Core hygiene violation (DateTimeOffset): ${rel}`);
     if (/\bGuid\.NewGuid\b/.test(text)) fail(`Core hygiene violation (Guid.NewGuid): ${rel}`);
     if (/\bEnvironment\.TickCount\b/.test(text)) fail(`Core hygiene violation (Environment.TickCount): ${rel}`);
+    if (/\bSystem\.Threading\.Lock\b|\b\.CountBy\s*\(|\b\.AggregateBy\s*\(/.test(text)) {
+      fail(`Core .NET 8 compatibility violation (uses .NET 9/10 API): ${rel}`);
+    }
   }
 
-  const obsoletePatterns = [
+  const bannedPatterns = [
     [/\.active\s*\(\s*\)/, ".active()"],
     [/\.lava\s*\(\s*\)/, ".lava()"],
     [/\btile\.type\b/, "tile.type"],
@@ -341,25 +372,58 @@ for (const abs of csFiles) {
     [/\.OnClick\s*\+=/, "OnClick (use OnLeftClick)"],
     [/\[Label\s*\(/, "[Label(...)]"],
     [/\[Tooltip\s*\(/, "[Tooltip(...)]"],
+    [/\bTileObjectData\.TopLeft\b/, "TileObjectData.TopLeft (non-existent in 1.4.4)"],
+    [/\bZoneUnderworld\b(?!Height)/, "ZoneUnderworld (use ZoneUnderworldHeight)"],
+    [/\boverride\s+void\s+(?:WriteExtraData|ReadExtraData)\b/, "WriteExtraData/ReadExtraData (use NetSend/NetReceive)"],
+    [/\bProcess\.Start\b/, "Process.Start"],
+    [/\b(?:HttpClient|WebClient|System\.Net\.Sockets)\b/, "Direct network API"],
   ];
-  for (const [re, label] of obsoletePatterns) {
+  for (const [re, label] of bannedPatterns) {
     if (re.test(text)) {
-      fail(`Obsolete tModLoader 1.3 API '${label}' in ${rel}`);
+      fail(`Banned/obsolete API '${label}' in ${rel}`);
     }
   }
 
   for (const m of text.matchAll(/["']\$?(Mods\.SrTerraria\.[A-Za-z0-9_.]+)["']/g)) {
     referencedLocKeys.add(m[1]);
   }
+
+  // Require localization keys for every ModItem & ModTile class.
+  for (const m of text.matchAll(/\bclass\s+([A-Za-z0-9_]+)\s*:\s*ModItem\b/g)) {
+    referencedLocKeys.add(`Mods.SrTerraria.Items.${m[1]}.DisplayName`);
+    referencedLocKeys.add(`Mods.SrTerraria.Items.${m[1]}.Tooltip`);
+  }
+  for (const m of text.matchAll(/\bclass\s+([A-Za-z0-9_]+)\s*:\s*ModTile\b/g)) {
+    referencedLocKeys.add(`Mods.SrTerraria.Tiles.${m[1]}.MapEntry`);
+  }
+}
+
+// Require localization keys for all 24 CardId and 12 ExpeditionRelicId enum members.
+const modelsText = fs.readFileSync(path.join(coreDir, "ExpeditionModels.cs"), "utf8");
+const cardEnumMatch = modelsText.match(/public\s+enum\s+CardId\s*\{([^}]+)\}/);
+if (cardEnumMatch) {
+  for (const m of cardEnumMatch[1].matchAll(/^\s*([A-Za-z0-9_]+)\s*=/gm)) {
+    referencedLocKeys.add(`Mods.SrTerraria.UI.Card_${m[1]}`);
+  }
+}
+const relicEnumMatch = modelsText.match(/public\s+enum\s+ExpeditionRelicId\s*\{([^}]+)\}/);
+if (relicEnumMatch) {
+  for (const m of relicEnumMatch[1].matchAll(/^\s*([A-Za-z0-9_]+)\s*=/gm)) {
+    referencedLocKeys.add(`Mods.SrTerraria.UI.ExpRelic_${m[1]}`);
+  }
+}
+for (let t = 0; t < 8; t++) {
+  referencedLocKeys.add(`Mods.SrTerraria.UI.TrialTitle_${t}`);
+  referencedLocKeys.add(`Mods.SrTerraria.UI.TrialHint_${t}`);
 }
 
 for (const k of [...referencedLocKeys].sort()) {
   if (!enMap.has(k)) {
-    fail(`C# references missing localization key '${k}'`);
+    fail(`Missing localization key '${k}'`);
   }
 }
 
-// Check no bundled copyrighted DLLs or stray .tmod files (including dist/ before packaging).
+// Check no bundled copyrighted DLLs or stray .tmod files.
 const dllFiles = walkFiles(rootDir, (f) => /\.(dll|tmod)$/i.test(f));
 const distStrays = fs.existsSync(path.join(rootDir, "dist"))
   ? fs.readdirSync(path.join(rootDir, "dist")).filter((n) => /\.(dll|tmod)$/i.test(n)).map((n) => `dist/${n}`)
@@ -369,7 +433,7 @@ if (allBinaries.length > 0) {
   fail(`Forbidden binary file(s) found: ${allBinaries.join(", ")}`);
 }
 
-// 5. Public-repo boundary scan across source and docs.
+// 6. Public-repo boundary & zero devbox path leak scan across source, scripts, and docs.
 const textFiles = walkFiles(rootDir, (f) =>
   /\.(cs|csproj|sln|hjson|txt|md|mjs|json|yml|yaml)$/i.test(f) && !f.endsWith("scripts/verify-mod.mjs")
 );
@@ -379,6 +443,9 @@ const forbiddenPatterns = [
   [/\b(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})\b/, "token/secret"],
   [/\b(?:hoshi-data|hoshi-deploy|hoshi-identity|hoshi-mail|hoshi-admin|hoshi-svc|hoshi-build|hoshi-ci-self|hoshi-platform-sdk|hoshi-platform-standards)\b/, "internal platform repo name"],
   [/workspace\//, "internal workspace/ reference"],
+  [new RegExp("/" + "home/"), "hardcoded /home/ path"],
+  [new RegExp("\\." + "gemini"), "hardcoded .gemini path"],
+  [new RegExp("session" + "_"), "hardcoded session_ path"],
 ];
 for (const abs of textFiles) {
   const rel = path.relative(rootDir, abs).replace(/\\/g, "/");
@@ -390,7 +457,7 @@ for (const abs of textFiles) {
   }
 }
 
-// 6. Check LICENSE and SrTerraria.sln boundary.
+// 7. Check LICENSE and SrTerraria.sln boundary.
 if (!fs.existsSync(path.join(rootDir, "LICENSE"))) {
   fail("Missing LICENSE file");
 }
@@ -410,50 +477,57 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-// 7. Package directly buildable ModSources/SrTerraria zip + SHA256SUMS.txt.
+// 8. Package directly buildable ModSources/SrTerraria zip + SHA256SUMS.txt (verified deterministic via double-build).
 const distDir = path.join(rootDir, "dist");
 fs.mkdirSync(distDir, { recursive: true });
 
 const modDir = path.join(rootDir, "mod");
-const coreDir = path.join(rootDir, "src/SrTerraria.Core");
-const coreFiles = ["AstrolabeBoard.cs", "TerrariaReactionEngine.cs", "SrLinks.cs"];
 
-const entryList = [];
-for (const abs of walkFiles(modDir)) {
-  const relInMod = path.relative(modDir, abs).replace(/\\/g, "/");
-  let data = fs.readFileSync(abs);
-  if (relInMod === "SrTerraria.csproj") {
-    // Strip external ..\src\SrTerraria.Core\... Compile links so Core/*.cs compiles directly in ModSources/SrTerraria.
-    const xml = data
-      .toString("utf8")
-      .replace(/\s*<ItemGroup>\s*(?:<Compile\s+Include="\.\.\\src\\SrTerraria\.Core\\[^"]+"\s+Link="[^"]+"\s*\/>\s*)+<\/ItemGroup>/g, "");
-    if (/src\\SrTerraria\.Core|src\/SrTerraria\.Core/.test(xml)) {
-      throw new Error("Failed to rewrite packaged SrTerraria.csproj to remove external Core links.");
+function assemblePackageEntries() {
+  const list = [];
+  for (const abs of walkFiles(modDir)) {
+    const relInMod = path.relative(modDir, abs).replace(/\\/g, "/");
+    let data = fs.readFileSync(abs);
+    if (relInMod === "SrTerraria.csproj") {
+      const xml = data
+        .toString("utf8")
+        .replace(/\s*<ItemGroup>\s*(?:<Compile\s+Include="\.\.\\src\\SrTerraria\.Core\\[^"]+"\s+Link="[^"]+"\s*\/>\s*)+<\/ItemGroup>/g, "");
+      if (/src\\SrTerraria\.Core|src\/SrTerraria\.Core/.test(xml)) {
+        throw new Error("Failed to rewrite packaged SrTerraria.csproj to remove external Core links.");
+      }
+      data = Buffer.from(xml, "utf8");
     }
-    data = Buffer.from(xml, "utf8");
+    list.push({ name: relInMod, data });
   }
-  entryList.push({ name: relInMod, data });
+
+  for (const relCore of coreRelFiles) {
+    const abs = path.join(coreDir, relCore);
+    list.push({ name: `Core/${relCore}`, data: fs.readFileSync(abs) });
+  }
+
+  list.push({ name: "LICENSE", data: fs.readFileSync(path.join(rootDir, "LICENSE")) });
+  list.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  return list;
 }
 
-for (const fileName of coreFiles) {
-  const abs = path.join(coreDir, fileName);
-  entryList.push({ name: `Core/${fileName}`, data: fs.readFileSync(abs) });
+const entries1 = assemblePackageEntries();
+const entries2 = assemblePackageEntries();
+const zipBytes1 = buildDeterministicZip(entries1);
+const zipBytes2 = buildDeterministicZip(entries2);
+if (!zipBytes1.equals(zipBytes2)) {
+  console.error("[FAIL] Deterministic double-build zip mismatch!");
+  process.exit(1);
 }
-
-entryList.push({ name: "LICENSE", data: fs.readFileSync(path.join(rootDir, "LICENSE")) });
-
-// Strict code-unit sort for deterministic zip ordering across all locales.
-entryList.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 
 const zipName = `sr-terraria-${pkg.version}-modsource.zip`;
-const zipBytes = buildDeterministicZip(entryList);
-fs.writeFileSync(path.join(distDir, zipName), zipBytes);
+fs.writeFileSync(path.join(distDir, zipName), zipBytes1);
 
-const zipSha = crypto.createHash("sha256").update(zipBytes).digest("hex");
+const zipSha = crypto.createHash("sha256").update(zipBytes1).digest("hex");
 fs.writeFileSync(path.join(distDir, "SHA256SUMS.txt"), `${zipSha}  ${zipName}\n`);
 
 console.log(`[OK] PNG assets verified: ${expectedAssets.size}`);
+console.log(`[OK] Core <-> mod/SrTerraria.csproj <-> zip 1:1 parity verified: ${coreRelFiles.length} files`);
 console.log(`[OK] Locales verified with 100% parity: ${locales.join(", ")} (${enMap.size} keys each)`);
-console.log(`[OK] Referenced C# localization keys verified: ${referencedLocKeys.size}`);
-console.log(`[OK] Packaged dist/${zipName} (${zipBytes.length} bytes, ${entryList.length} entries)`);
+console.log(`[OK] Referenced & content localization keys verified: ${referencedLocKeys.size}`);
+console.log(`[OK] Deterministic double-build verified: dist/${zipName} (${zipBytes1.length} bytes, ${entries1.length} entries)`);
 console.log(`[OK] SHA256: ${zipSha}`);

@@ -108,8 +108,12 @@ public sealed class FrostRuneStaff : ModItem
                 continue;
             }
 
+            SrPlayer srPlayer = player.GetModPlayer<SrPlayer>();
+            int shatterBonus = 24 + srPlayer.CurrentBiomeProfile.ShatterDamageBonus * 2
+                + (srPlayer.HasFrostMirror ? 8 : 0)
+                + (srPlayer.HasAstralPrism ? 4 : 0);
             bool alreadyChilled = npc.HasBuff(BuffID.Chilled) || npc.HasBuff(BuffID.Frostburn2);
-            int damage = alreadyChilled ? BaseDamage + 24 : BaseDamage;
+            int damage = alreadyChilled ? BaseDamage + shatterBonus : BaseDamage + (srPlayer.HasFrostMirror ? 4 : 0);
             npc.AddBuff(BuffID.Chilled, 240);
             npc.AddBuff(BuffID.Frostburn2, 180);
 

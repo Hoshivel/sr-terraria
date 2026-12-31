@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SrTerraria.Core;
 using Terraria;
@@ -8,7 +9,7 @@ using Terraria.ModLoader.IO;
 namespace SrTerraria.Common.Systems;
 
 /// <summary>
-/// Manages the OpenAstrolabe keybind, safe temporary terrain restoration, and world persistence.
+/// Manages the OpenAstrolabe keybind, safe temporary terrain restoration, and hardened world persistence.
 /// </summary>
 public sealed class SrWorldSystem : ModSystem
 {
@@ -56,7 +57,7 @@ public sealed class SrWorldSystem : ModSystem
         ReactionEngine.MaxTempTiles = config.MaxTempTiles;
         ReactionEngine.MaxWildfireRing = config.MaxWildfireRing;
 
-        if (Main.netMode != NetmodeID.MultiplayerClient)
+        if (!Main.gameMenu && Main.netMode != NetmodeID.MultiplayerClient)
         {
             ApplySnapshots(ReactionEngine.Tick(0));
         }
@@ -101,25 +102,49 @@ public sealed class SrWorldSystem : ModSystem
 
     public override void LoadWorldData(TagCompound tag)
     {
-        long tick = tag.ContainsKey(TagTick) ? tag.GetLong(TagTick) : 0;
-        long nextSeq = tag.ContainsKey(TagNextSeq) ? tag.GetLong(TagNextSeq) : 1;
+        long tick = tag.ContainsKey(TagTick) ? Math.Max(0L, tag.GetLong(TagTick)) : 0L;
+        long nextSeq = tag.ContainsKey(TagNextSeq) ? Math.Max(1L, tag.GetLong(TagNextSeq)) : 1L;
         var edits = new List<TrackedTileEdit>();
 
         if (tag.ContainsKey(TagEdits))
         {
             IList<TagCompound> list = tag.GetList<TagCompound>(TagEdits);
-            foreach (TagCompound entry in list)
+            int maxEntries = Math.Min(list.Count, TerrariaReactionEngine.MaxTempTilesLimit);
+            for (int i = 0; i < maxEntries; i++)
             {
+                TagCompound entry = list[i];
+                if (entry is null)
+                {
+                    continue;
+                }
+
+                int x = entry.ContainsKey("x") ? entry.GetInt("x") : -1;
+                int y = entry.ContainsKey("y") ? entry.GetInt("y") : -1;
+                if (!WorldGen.InWorld(x, y, 2))
+                {
+                    continue;
+                }
+
+                int rawType = entry.ContainsKey("t") ? entry.GetInt("t") : 0;
+                ushort tileType = (ushort)Math.Clamp(rawType, 0, Math.Max(0, TileLoader.TileCount - 1));
+                bool hasTile = entry.ContainsKey("h") && entry.GetBool("h");
+                byte liquidAmt = (byte)Math.Clamp(entry.ContainsKey("la") ? entry.GetInt("la") : 0, 0, 255);
+                byte liquidType = (byte)Math.Clamp(entry.ContainsKey("lt") ? entry.GetInt("lt") : 0, 0, 3);
+                int rawKind = entry.ContainsKey("k") ? entry.GetInt("k") : 0;
+                EditKind kind = Enum.IsDefined(typeof(EditKind), rawKind) ? (EditKind)rawKind : EditKind.TempWall;
+                long expiry = entry.ContainsKey("e") ? Math.Max(0L, entry.GetLong("e")) : tick + 60L;
+                long seq = entry.ContainsKey("s") ? Math.Max(0L, entry.GetLong("s")) : 0L;
+
                 edits.Add(new TrackedTileEdit(
-                    entry.GetInt("x"),
-                    entry.GetInt("y"),
-                    (ushort)entry.GetInt("t"),
-                    entry.GetBool("h"),
-                    (byte)entry.GetInt("la"),
-                    (byte)entry.GetInt("lt"),
-                    (EditKind)entry.GetInt("k"),
-                    entry.GetLong("e"),
-                    entry.GetLong("s")));
+                    x,
+                    y,
+                    tileType,
+                    hasTile,
+                    liquidAmt,
+                    liquidType,
+                    kind,
+                    expiry,
+                    seq));
             }
         }
 
@@ -127,8 +152,8 @@ public sealed class SrWorldSystem : ModSystem
     }
 
     /// <summary>
-    /// Checks whether a tile coordinate is safe for temporary elemental mutation.
-    /// Protects chests, containers, frame-important multi-tiles, and tiles supporting them from below.
+    /// Checks whether a tile coordinate is safe for temporary elemental mutation or restoration.
+    /// Protects chests, containers, frame-important multi-tiles (including Astral Sandbox Tables), and tiles supporting them.
     /// </summary>
     public static bool CanMutateTile(int x, int y)
     {
@@ -245,7 +270,8 @@ public sealed class SrWorldSystem : ModSystem
 
         foreach (TileSnapshot snap in snapshots)
         {
-            if (!WorldGen.InWorld(snap.X, snap.Y, 2))
+            // Re-check safety before restoring so newly placed chests or Astral Sandbox Tables are never overwritten.
+            if (!CanMutateTile(snap.X, snap.Y))
             {
                 continue;
             }

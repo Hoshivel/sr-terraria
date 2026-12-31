@@ -227,4 +227,22 @@ public sealed class TerrariaReactionEngineTests
         Assert.Equal(0, corner.EndX);
         Assert.Equal(0, corner.EndY);
     }
+
+    [Fact]
+    public void BiomeResonance_ResolvesPriorityAndDistinctModifiers()
+    {
+        Assert.Equal(TerrariaBiomeKind.Underworld, TerrariaReactionEngine.ResolveLiveBiome(true, true, true, true, true));
+        Assert.Equal(TerrariaBiomeKind.Corruption, TerrariaReactionEngine.ResolveLiveBiome(false, true, true, true, true));
+        Assert.Equal(TerrariaBiomeKind.Snow, TerrariaReactionEngine.ResolveLiveBiome(false, false, true, true, true));
+        Assert.Equal(TerrariaBiomeKind.Jungle, TerrariaReactionEngine.ResolveLiveBiome(false, false, false, true, true));
+        Assert.Equal(TerrariaBiomeKind.Desert, TerrariaReactionEngine.ResolveLiveBiome(false, false, false, false, true));
+        Assert.Equal(TerrariaBiomeKind.Forest, TerrariaReactionEngine.ResolveLiveBiome(false, false, false, false, false));
+
+        Assert.Equal(1, TerrariaReactionEngine.GetBiomeResonance(TerrariaBiomeKind.Forest).TurnOneEnergyBonus);
+        Assert.Equal(1, TerrariaReactionEngine.GetBiomeResonance(TerrariaBiomeKind.Snow).FrostStackBonus);
+        Assert.Equal(3, TerrariaReactionEngine.GetBiomeResonance(TerrariaBiomeKind.Jungle).VineDetonationBonus);
+        Assert.Equal(10, TerrariaReactionEngine.GetBiomeResonance(TerrariaBiomeKind.Desert).HighGroundBonusPercent);
+        Assert.Equal(1, TerrariaReactionEngine.GetBiomeResonance(TerrariaBiomeKind.Corruption).RiftDistanceBonus);
+        Assert.Equal(3, TerrariaReactionEngine.GetBiomeResonance(TerrariaBiomeKind.Underworld).FlameDamageBonus);
+    }
 }

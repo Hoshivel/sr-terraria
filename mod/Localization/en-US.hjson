@@ -23,7 +23,37 @@ Mods: {
 			}
 			ShatteredAstrolabeItem: {
 				DisplayName: Shattered Astrolabe
-				Tooltip: "Opens the standalone 6x6 Shattered Astrolabe board (hotkey K)."
+				Tooltip: "Opens the bespoke 2.5D Shattered Astrolabe canvas (hotkey K): Starway Breakthrough 1.0 & 8 Alchemy Trials."
+			}
+			AstralSandboxTableItem: {
+				DisplayName: Astral Sandbox Table
+				Tooltip: "Placeable 3x2 gilded obsidian altar projecting a holographic Shattered Realms Tree. Right-click to open the Astrolabe."
+			}
+			FrostMirrorAccessory: {
+				DisplayName: Frost Mirror
+				Tooltip: "+4 defense, immune to Chilled & Frozen. Cryo Ward chills attackers and empowers Frost Rune Staff."
+			}
+			PhoenixAshAccessory: {
+				DisplayName: Phoenix Ash
+				Tooltip: "Firewalk & On Fire immunity. Dropping below 35% HP erupts an ember burst and restores 25 HP (20s cooldown)."
+			}
+			RiftCompassAccessory: {
+				DisplayName: Rift Compass
+				Tooltip: "+14% movement speed and knockback immunity. Increases Rift Rune Staff knockback distance and slam damage."
+			}
+			BriarCrownAccessory: {
+				DisplayName: Briar Crown
+				Tooltip: "+3 life regeneration and 35% thorns. Empowers Vine Rune Staff snare duration and poison."
+			}
+			AstralPrismAccessory: {
+				DisplayName: Astral Prism
+				Tooltip: "+40 max mana, -10% mana cost, +8% magic damage, +5% magic crit, and elemental resonance across all staves."
+			}
+		}
+
+		Tiles: {
+			AstralSandboxTableTile: {
+				MapEntry: Astral Sandbox Table
 			}
 		}
 
@@ -60,7 +90,7 @@ Mods: {
 
 				ShowAstrolabeHint: {
 					Label: Show Astrolabe Hint
-					Tooltip: "Displays a short chat reminder about hotkey K when entering a world."
+					Tooltip: "Displays a short chat reminder about hotkey K and the Astral Sandbox Table when entering a world."
 				}
 			}
 		}
@@ -72,59 +102,173 @@ Mods: {
 		}
 
 		Messages: {
-			WelcomeHint: "[Shattered Realms] Press K or use the Shattered Astrolabe to open the 6x6 elemental board."
+			WelcomeHint: "[Shattered Realms v1.0.0] Press K, use the Shattered Astrolabe, or right-click an Astral Sandbox Table."
 		}
 
 		UI: {
 			Title: Shattered Astrolabe
-			TabBoard: "> Astrolabe"
-			TabCodex: "* Codex"
-			TabAbout: "@ About & Links"
-			PuzzlesHeader: "Puzzles (1-2 Moves)"
-			EndlessButton: Endless Wave
-			EndlessStarted: "Endless wave ready. Defeat all foes to draft 1 of 3 relics."
-			ResetButton: Reset
-			ResetDone: "Board reset."
+			TabExpedition: "Starway 1.0"
+			TabTrials: "Alchemy Trials (8)"
+			TabCodex: "Codex & Ecosystem"
+			FooterHint: "Left-click to act | Right-click to cancel or rotate Rift direction | Live Terraria Biome synced"
+			DraftHeader: "Draft 3 of 5 Shattered Realms Heroes — Shattered Realms Tree Expedition"
+			BiomeResonanceLabel: Live Terraria Biome Resonance
+			DraftPicked: "[IN PARTY]"
+			DraftPick: "Select Hero"
+			LaunchExpedition: "Enter Constellation"
+			ConstellationReady: "Shattered Realms Tree Constellation charted. Select a glowing node."
+			CoinsLabel: Star Coins
+			RelicsLabel: Relics
+			NewRunButton: "New Expedition"
+			EnergyLabel: Energy
+			MoveButton: "Move (BFS)"
+			UltButton: "Ultimate"
+			DirectionHeader: Rift Direction
+			HighGroundHint: "High-Ground grants +25% dmg (+35% Desert)"
+			EndTurnButton: "End Turn"
+			NextTurnToast: "Enemy turn resolved. New hand drawn."
+			NotEnoughEnergy: "Not enough Energy for this card."
+			MovedToast: "Hero repositioned."
+			CardPlayedToast: "Card resolved."
+			RewardHeader: "Victory Spoils — Choose Card / Relic"
+			ContinueButton: "Return to Constellation"
+			EventTitle: "Shattered Realms Tree Shrine"
+			EventDesc: "Luminous dew condenses beneath the holographic branches. Choose your offering:"
+			EventChoiceDew: "Drink Shattered Realms Tree Dew: Heal all heroes +12 HP and gain +25 Star Coins"
+			EventChoiceForge: "Temper Astral Deck: Upgrade 1 card (+), party loses 5 HP"
+			EventChoiceVault: "Open Sealed Reliquary: Claim 1 random Relic (+40 Score)"
+			ShopTitle: "Astral Merchant"
+			ShopHealButton: "Camp Feast: Heal Party +14 HP (25c)"
+			ShopUpgradeButton: "Astral Forge: Upgrade 1 Card (30c)"
+			RestTitle: "Shattered Realms Tree Campfire"
+			RestHealButton: "Rest & Mend (+35% Party HP)"
+			RestUpgradeButton: "Forge & Upgrade (+1 Card)"
+			VictoryTitle: "STAR COLOSSUS VANQUISHED — EXPEDITION VICTORY!"
+			DefeatTitle: "PARTY FALLEN — EXPEDITION ENDED"
+			ScoreLabel: Score
+			PhoenixBadge: "Passive: Phoenix Rebirth"
+			TrialsHeader: "Elemental Alchemy Trials"
+			MovesLabel: Moves
 			RunesHeader: Elemental Runes
 			RuneFlame: Flame
 			RuneFrost: Frost
 			RuneWall: Wall
 			RuneVine: Vine
 			RuneRift: Rift
-			DirectionHeader: Rift Direction
-			RelicDraftHeader: "Draft 1 Relic"
-			RelicWildfireAmp: "Wildfire Amp (+2 Ring / +3 Det.)"
-			RelicPermafrostShatter: "Permafrost Shatter (+3 Shatter)"
-			RelicGaleStride: "Gale Stride (+2 Moves/Wave)"
-			RelicDoubleKnockback: "Double Knockback (+2 Rift Dist.)"
-			RelicApplied: "Relic equipped. Next wave started."
-			ModePuzzle: Puzzle
-			ModeEndless: Endless
+			UndoButton: Undo
+			UndoDone: "Reverted last move."
+			ResetButton: Reset
+			ResetDone: "Trial reset."
 			StateSolved: "[SOLVED]"
-			StateDefeated: "[DEFEATED]"
-			MovesLabel: Moves
-			ScoreLabel: Score
-			ReactionsLabel: Reactions
 			CodexTitle: "Elemental Reactions Reference"
-			CodexWildfire: "Wildfire Spread: Flame on Grass chains across adjacent Grass (ring-capped)."
-			CodexVine: "Vine Burn Detonation: Flame on Vine or snared foe erupts for bonus AoE."
-			CodexFrost: "Freeze & Shatter: 3 chill stacks or Frost on frozen foe deals shatter bonus."
-			CodexSteam: "Steam Cloud: Flame on Water or Frost on Fire raises temporary Steam."
-			CodexChasm: "Rift Chasm Kill: Push an enemy into a Chasm tile for an instant kill."
-			CodexWallSlam: "Rift Wall Slam: Slam an enemy into Stone or board edge for bonus damage + stun."
-			CodexHotkey: "Tip: Press K anytime or craft the Shattered Astrolabe item."
-			AboutBody: "Shattered Realms: Elemental Staves v0.1.0 (Hoshivel, Apache-2.0)"
-			AboutNote: "External links open only allowlisted HTTPS URLs after confirmation."
-			LinkWebsite: Official Website
+			CodexWildfire: "Wildfire: Flame on Grass/Vine spreads to adjacent Grass (ring-capped)."
+			CodexVine: "Vine Detonation: Flame on Vine or snared/rooted foe triggers AoE blast."
+			CodexFrost: "Freeze & Shatter: 3 Frost stacks Freeze target and unleash Shatter burst."
+			CodexSteam: "Steam Cloud: Flame on Water or Frost on Fire deals thermal shock + Steam."
+			CodexChasm: "Rift Chasm Kill: Push regular foes into Chasm for instant kill."
+			CodexWallSlam: "Rift Wall Slam: Slam foes into Stone or edge for bonus damage + stun."
+			CodexBiomesTitle: "Live Terraria Biome Resonances"
+			CodexHotkey: "Tip: Press K, use Shattered Astrolabe, or right-click an Astral Sandbox Table."
+			AboutBody: "Shattered Realms: Elemental Staves & Astrolabe v1.0.0 (Hoshivel, Apache-2.0)"
+			AboutNote: "External links open only allowlisted HTTPS URLs after two-step confirmation."
 			LinkDemo: Free Web Demo
+			LinkWebsite: Official Website
+			LinkHoshivel: Hoshivel Portal
+			LinkRepo: "GitHub (sr-terraria)"
 			LinkSrMc: "Minecraft (sr-mc)"
 			LinkSrMini: "2D Mini (sr-mini)"
 			LinkSrWallpaper: "Wallpaper (sr-wallpaper)"
 			LinkIssues: Report Issue
 			LinkHint: "Select any link above to preview its URL before opening."
-			LinkConfirmPrompt: "Open external URL:"
+			LinkConfirmPrompt: "Confirm opening external HTTPS URL:"
 			LinkConfirmOpen: Confirm & Open
 			LinkConfirmCancel: Cancel
+			HeroHakuto: Hakuto
+			HeroSekien: Sekien
+			HeroShadow: Shadow
+			HeroAoiro: Aoiro
+			HeroKaijin: Kaijin
+			HeroHakutoRole: "Cryo Controller & Healer"
+			HeroSekienRole: "Flame Vanguard"
+			HeroShadowRole: "Void Rift Assassin"
+			HeroAoiroRole: "Briar Venom Ranger"
+			HeroKaijinRole: "Ash Citadel Tactician"
+			UltHakuto: "Ult: Begonia Bloom"
+			UltSekien: "Ult: Solar Supernova"
+			UltShadow: "Ult: All Shadows Devour"
+			UltAoiro: "Ult: Neurotoxin Barrage"
+			UltKaijin: "Ult: Ashen Citadel"
+			BiomeForest: Forest
+			BiomeSnow: Snow
+			BiomeJungle: Jungle
+			BiomeDesert: Desert
+			BiomeCorruption: Corruption
+			BiomeUnderworld: Underworld
+			BiomeForestDesc: "+1 Turn-1 Energy (Tree Harmony)"
+			BiomeSnowDesc: "+1 Frost Stack & +3 Shatter Dmg"
+			BiomeJungleDesc: "+2 Poison & +3 Vine Detonation"
+			BiomeDesertDesc: "+35% High-Ground & +1 Flame Dmg"
+			BiomeCorruptionDesc: "+1 Rift Push & +1 Vulnerable Turn"
+			BiomeUnderworldDesc: "+3 Flame Dmg & +1 Wildfire Ring"
+			NodeSkirmish: Skirmish
+			NodeElite: Elite
+			NodeEvent: Shrine
+			NodeShop: Shop
+			NodeRelic: Relic
+			NodeRest: Rest
+			NodeBoss: "Star Colossus"
+			Card_EmberBolt: Ember Bolt
+			Card_WildfireWave: Wildfire Wave
+			Card_CinderDetonate: Cinder Detonate
+			Card_SolarFlare: Solar Flare
+			Card_FrostLance: Frost Lance
+			Card_GlacialNova: Glacial Nova
+			Card_PermafrostWard: Permafrost Ward
+			Card_ShatterSpike: Shatter Spike
+			Card_RiftPulse: Rift Pulse
+			Card_ShadowStep: Shadow Step
+			Card_VoidMark: Void Mark
+			Card_AbyssalPull: Abyssal Pull
+			Card_BriarSnare: Briar Snare
+			Card_VenomDart: Venom Dart
+			Card_ThornBloom: Thorn Bloom
+			Card_SporeCloud: Spore Cloud
+			Card_BastionRaise: Bastion Raise
+			Card_AshVeil: Ash Veil
+			Card_StarlightMend: Starlight Mend
+			Card_TectonicSlam: Tectonic Slam
+			Card_HighGroundLeap: High-Ground Leap
+			Card_AstrolabeSurge: Astrolabe Surge
+			Card_ElementalConduit: Elemental Conduit
+			Card_StarfallBeam: Starfall Beam
+			ExpRelic_FrostMirror: Frost Mirror
+			ExpRelic_PhoenixAsh: Phoenix Ash
+			ExpRelic_RiftCompass: Rift Compass
+			ExpRelic_BriarCrown: Briar Crown
+			ExpRelic_AstralPrism: Astral Prism
+			ExpRelic_HighlandCrest: Highland Crest
+			ExpRelic_StarwoodBark: Starwood Bark
+			ExpRelic_CinderLens: Cinder Lens
+			ExpRelic_ObsidianIdol: Obsidian Idol
+			ExpRelic_MoonlitDew: Moonlit Dew
+			ExpRelic_ShatteredHourglass: Shattered Hourglass
+			ExpRelic_WorldTreeSeed: Shattered Realms Tree Seed
+			TrialTitle_0: "Wildfire Bridge"
+			TrialHint_0: "Bridge the empty gap at (3,2) with Vine, then ignite (2,2) with Flame to sweep both foes."
+			TrialTitle_1: "Thorn Detonation"
+			TrialHint_1: "Snare the foe at (3,3) with Vine first, then detonate it with Flame."
+			TrialTitle_2: "Permafrost Cascade"
+			TrialHint_2: "Freeze the water and stack Chill to 3 with two Frost casts on (2,2) for Shatter burst."
+			TrialTitle_3: "Thermal Shock"
+			TrialHint_3: "Ignite Grass at (2,2) to burn the eastern chain, then quench Fire with Frost for Steam Shock."
+			TrialTitle_4: "Twin Abyssal Rift"
+			TrialHint_4: "Push both armored foes East into their twin Chasms with Rift."
+			TrialTitle_5: "Obsidian Barrier Slam"
+			TrialHint_5: "Raise a Stone Wall at (4,3), then cast Rift East from (2,3) to slam the foe."
+			TrialTitle_6: "Elemental Triad"
+			TrialHint_6: "Execute three isolated foes in 3 moves: Shatter (1,1), Chasm-push (4,1) East, Detonate (2,4)."
+			TrialTitle_7: "Shattered Realms Convergence"
+			TrialHint_7: "Snare and detonate (4,2) to clear the eastern flank, then Rift (2,2) South into the Chasm."
 		}
 	}
 }

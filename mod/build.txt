@@ -1,6 +1,6 @@
-displayName = Shattered Realms: Elemental Staves
+displayName = Shattered Realms: Elemental Staves & Astrolabe
 author = Hoshivel
-version = 0.1.0
+version = 1.0.0
 homepage = https://sr.hoshivel.com/?utm_source=sr_terraria&utm_medium=mod_about
 hideCode = false
 hideResources = false

@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Xna.Framework;
+using SrTerraria.Common.Systems;
 using SrTerraria.Core;
 using Terraria;
 using Terraria.ID;
@@ -93,6 +94,10 @@ public sealed class RiftRuneStaff : ModItem
             int startX = (int)(npc.Center.X / 16f);
             int startY = (int)(npc.Center.Y / 16f);
 
+            SrPlayer srPlayer = player.GetModPlayer<SrPlayer>();
+            int maxDist = 6 + srPlayer.CurrentBiomeProfile.RiftDistanceBonus + (srPlayer.HasRiftCompass ? 2 : 0);
+            int slamDmg = 22 + (srPlayer.HasRiftCompass ? 8 : 0) + (srPlayer.HasAstralPrism ? 5 : 0);
+
             RiftKnockbackResult kb = TerrariaReactionEngine.ComputeRiftKnockback(
                 startX,
                 startY,
@@ -100,8 +105,8 @@ public sealed class RiftRuneStaff : ModItem
                 dirY,
                 isSolid: (tx, ty) => WorldGen.InWorld(tx, ty, 2) && Main.tile[tx, ty].HasTile && Main.tileSolid[Main.tile[tx, ty].TileType],
                 isChasm: (tx, ty) => !WorldGen.InWorld(tx, ty, 2) || (ty > startY + 5 && !Main.tile[tx, ty].HasTile),
-                maxDistanceTiles: 6,
-                baseSlamDamage: 22,
+                maxDistanceTiles: maxDist,
+                baseSlamDamage: slamDmg,
                 baseSpeed: 12f);
 
             float extraDownward = kb.FellInChasm ? 6f : 0f;

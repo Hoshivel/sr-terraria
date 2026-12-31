@@ -3,13 +3,17 @@
   <PropertyGroup>
     <AssemblyName>SrTerraria</AssemblyName>
     <TargetFramework>net8.0</TargetFramework>
+    <Version>1.0.0</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\src\SrTerraria.Core\AstrolabeBoard.cs" Link="Core\AstrolabeBoard.cs" />
-    <Compile Include="..\src\SrTerraria.Core\TerrariaReactionEngine.cs" Link="Core\TerrariaReactionEngine.cs" />
+    <Compile Include="..\src\SrTerraria.Core\ExpeditionCatalog.cs" Link="Core\ExpeditionCatalog.cs" />
+    <Compile Include="..\src\SrTerraria.Core\ExpeditionEngine.cs" Link="Core\ExpeditionEngine.cs" />
+    <Compile Include="..\src\SrTerraria.Core\ExpeditionModels.cs" Link="Core\ExpeditionModels.cs" />
     <Compile Include="..\src\SrTerraria.Core\SrLinks.cs" Link="Core\SrLinks.cs" />
+    <Compile Include="..\src\SrTerraria.Core\TerrariaReactionEngine.cs" Link="Core\TerrariaReactionEngine.cs" />
   </ItemGroup>
 </Project>
