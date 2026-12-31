@@ -23,7 +23,37 @@ Mods: {
 			}
 			ShatteredAstrolabeItem: {
 				DisplayName: 隨身星盤
-				Tooltip: "開啟獨立的 6×6「碎界星盤」棋盤（快捷鍵 K）。"
+				Tooltip: "開啟自繪 2.5D「碎界星盤」畫布（快捷鍵 K）：《星途破局 1.0》與 8 關元素煉金試煉。"
+			}
+			AstralSandboxTableItem: {
+				DisplayName: 星盤沙盤桌
+				Tooltip: "可放置的 3×2 黑曜鑲金祭壇，上方浮現全息「碎界樹」投影；右鍵開啟碎界星盤。"
+			}
+			FrostMirrorAccessory: {
+				DisplayName: 霜鏡遺物
+				Tooltip: "+4 防禦、免疫冷凍與凍結；受擊時反擊寒霜並強化寒霜符印法杖。"
+			}
+			PhoenixAshAccessory: {
+				DisplayName: 鳳凰餘燼
+				Tooltip: "抗熔岩與燃燒免疫；生命低於 35% 時觸發餘燼爆發並回復 25 生命（冷卻 20 秒）。"
+			}
+			RiftCompassAccessory: {
+				DisplayName: 界躍羅盤
+				Tooltip: "+14% 移動速度並免疫擊退；強化界躍符印法杖的震退距離與撞牆傷害。"
+			}
+			BriarCrownAccessory: {
+				DisplayName: 荊棘冠冕
+				Tooltip: "+3 生命再生與 35% 荊棘反傷；延長荊棘符印法杖的劇毒與纏繞效果。"
+			}
+			AstralPrismAccessory: {
+				DisplayName: 星界稜鏡
+				Tooltip: "+40 最大魔力、-10% 魔力消耗、+8% 魔法傷害、+5% 魔法暴擊，並共振所有元素法杖。"
+			}
+		}
+
+		Tiles: {
+			AstralSandboxTableTile: {
+				MapEntry: 星盤沙盤桌
 			}
 		}
 
@@ -60,7 +90,7 @@ Mods: {
 
 				ShowAstrolabeHint: {
 					Label: 顯示星盤快捷鍵提示
-					Tooltip: "進入世界時在聊天欄提示按 K 開啟隨身星盤。"
+					Tooltip: "進入世界時在聊天欄提示按 K 或右鍵「星盤沙盤桌」開啟介面。"
 				}
 			}
 		}
@@ -72,59 +102,173 @@ Mods: {
 		}
 
 		Messages: {
-			WelcomeHint: "[碎界] 按 K 或使用「隨身星盤」即可開啟獨立的 6×6 元素棋盤。"
+			WelcomeHint: "[碎界 v1.0.0] 按 K、使用「隨身星盤」或右鍵「星盤沙盤桌」開啟自繪 2.5D 碎界星盤。"
 		}
 
 		UI: {
 			Title: 碎界星盤
-			TabBoard: "> 碎界星盤"
-			TabCodex: "* 元素圖鑑"
-			TabAbout: "@ 關於碎界 & 導航"
-			PuzzlesHeader: "解謎關卡（1–2 步）"
-			EndlessButton: 無盡波次
-			EndlessStarted: "無盡波次已開始，擊敗所有敵人即可觸發 3 選 1 遺物。"
-			ResetButton: 重置
-			ResetDone: "棋盤已重置。"
+			TabExpedition: "星途破局 1.0"
+			TabTrials: "元素煉金試煉（8 關）"
+			TabCodex: "星樞圖鑑與生態導航"
+			FooterHint: "左鍵操作｜右鍵取消選取或旋轉界躍方向｜即時同步泰拉瑞亞所處生態群系"
+			DraftHeader: "從 5 位碎界英雄中挑選 3 位出征 — 碎界樹星圖遠征"
+			BiomeResonanceLabel: 即時生態群系共振
+			DraftPicked: "[已入隊]"
+			DraftPick: "選擇英雄"
+			LaunchExpedition: "啟程進入星圖"
+			ConstellationReady: "碎界樹十節點星圖已展開，請選擇發光節點。"
+			CoinsLabel: 星幣
+			RelicsLabel: 遺物
+			NewRunButton: "開啟新遠征"
+			EnergyLabel: 靈能
+			MoveButton: "手動移動 (BFS)"
+			UltButton: "終極技"
+			DirectionHeader: 界躍方向
+			HighGroundHint: "高地攻擊 +25% 傷害（沙漠生態 +35%）"
+			EndTurnButton: "結束回合"
+			NextTurnToast: "敵方回合結束，已抽取新手牌。"
+			NotEnoughEnergy: "靈能不足，無法打出此牌。"
+			MovedToast: "英雄已移動至目標格。"
+			CardPlayedToast: "戰術牌已施放。"
+			RewardHeader: "戰勝收穫 — 挑選戰術牌或遺物"
+			ContinueButton: "返回碎界樹星圖"
+			EventTitle: "碎界樹神龕奇遇"
+			EventDesc: "全息枝葉間凝結著微光露滴，請選擇你的回應："
+			EventChoiceDew: "飲下碎界樹露：全隊回復 +12 HP 並獲得 +25 星幣"
+			EventChoiceForge: "淬鍊星盤牌組：強化 1 張牌 (+)，全隊損失 5 HP"
+			EventChoiceVault: "開啟封印遺物匣：獲得 1 枚隨機遺物（+40 分）"
+			ShopTitle: "星使商舖"
+			ShopHealButton: "野炊盛宴：全隊回復 +14 HP (25 星幣)"
+			ShopUpgradeButton: "星爐強化：升級 1 張戰術牌 (30 星幣)"
+			RestTitle: "碎界樹營火"
+			RestHealButton: "休整回春（全隊回復 35% HP）"
+			RestUpgradeButton: "星火鍛造（升級 1 張戰術牌）"
+			VictoryTitle: "星辰巨像已擊破 — 星途破局遠征凱旋！"
+			DefeatTitle: "小隊全滅 — 遠征結束"
+			ScoreLabel: 分數
+			PhoenixBadge: "被動：鳳凰涅槃"
+			TrialsHeader: "元素煉金試煉（滿星 24★）"
+			MovesLabel: 剩餘步數
 			RunesHeader: 元素符印
 			RuneFlame: 烈焰
 			RuneFrost: 寒霜
 			RuneWall: 築牆
 			RuneVine: 荊棘
 			RuneRift: 界躍
-			DirectionHeader: 界躍方向
-			RelicDraftHeader: "選擇 1 枚遺物"
-			RelicWildfireAmp: "野火增幅（+2 圈 / +3 引爆）"
-			RelicPermafrostShatter: "永凍碎裂（+3 碎裂傷害）"
-			RelicGaleStride: "疾風步（每波 +2 步數）"
-			RelicDoubleKnockback: "倍距震退（+2 界躍距離）"
-			RelicApplied: "遺物已裝備，下一波已開始。"
-			ModePuzzle: 解謎
-			ModeEndless: 無盡
+			UndoButton: 撤銷一步
+			UndoDone: "已撤銷上一步操作。"
+			ResetButton: 重置試煉
+			ResetDone: "試煉已重置。"
 			StateSolved: "[已通關]"
-			StateDefeated: "[失敗]"
-			MovesLabel: 剩餘步數
-			ScoreLabel: 分數
-			ReactionsLabel: 反應次數
 			CodexTitle: "六大元素連鎖反應圖鑑"
-			CodexWildfire: "野火蔓延：烈焰命中草叢後沿相鄰草叢擴散（受圈數上限限制）。"
-			CodexVine: "荊棘燃爆：烈焰命中藤蔓或被纏繞目標觸發範圍引爆。"
-			CodexFrost: "寒霜碎裂：疊滿 3 層寒霜或再次命中凍結目標造成碎裂傷害。"
-			CodexSteam: "蒸氣雲：烈焰遇水或寒霜滅火產生臨時蒸氣。"
-			CodexChasm: "界躍墜淵：將敵人震退至深淵格可直接秒殺。"
-			CodexWallSlam: "界躍撞牆：將敵人撞向石牆或棋盤邊緣造成額外傷害與暈眩。"
-			CodexHotkey: "提示：隨時按 K 或合成「隨身星盤」開啟介面。"
-			AboutBody: "碎界：元素法杖與隨身星盤 v0.1.0（Hoshivel，Apache-2.0）"
-			AboutNote: "外部連結經白名單嚴格校驗，需二次確認後才會開啟。"
-			LinkWebsite: 碎界官網
+			CodexWildfire: "野火蔓延：烈焰命中草叢／藤蔓沿相鄰草叢擴散（受圈數上限限制）。"
+			CodexVine: "荊棘燃爆：烈焰命中藤蔓或纏繞／定身敵人觸發範圍引爆。"
+			CodexFrost: "寒霜凍結碎裂：疊滿 3 層寒霜觸發凍結並爆發碎裂額外傷害。"
+			CodexSteam: "蒸氣雲熱衝擊：烈焰遇水或寒霜滅火生成蒸氣並造成額外衝擊傷害。"
+			CodexChasm: "界躍墜淵：將一般敵人震退至深淵格直接秒殺。"
+			CodexWallSlam: "界躍撞牆：將敵人撞向石牆或邊界造成額外傷害與暈眩。"
+			CodexBiomesTitle: "泰拉瑞亞六大生態群系即時共振"
+			CodexHotkey: "提示：按 K、使用「隨身星盤」或右鍵「星盤沙盤桌」皆可開啟。"
+			AboutBody: "碎界：元素法杖與星盤 v1.0.0（Hoshivel，Apache-2.0）"
+			AboutNote: "外部連結僅允許官方白名單 HTTPS 網址，並經二次確認才開啟。"
 			LinkDemo: 網頁免登入試玩
+			LinkWebsite: 碎界官網
+			LinkHoshivel: Hoshivel 入口
+			LinkRepo: "GitHub (sr-terraria)"
 			LinkSrMc: "Minecraft (sr-mc)"
 			LinkSrMini: "2D 微縮版 (sr-mini)"
 			LinkSrWallpaper: "互動桌布 (sr-wallpaper)"
 			LinkIssues: 問題回報
-			LinkHint: "點擊上方連結以預覽網址，再決定是否開啟。"
-			LinkConfirmPrompt: "即將開啟外部網址："
+			LinkHint: "點擊上方連結以預覽完整網址，再決定是否開啟。"
+			LinkConfirmPrompt: "請二次確認即將開啟的外部 HTTPS 網址："
 			LinkConfirmOpen: 確認並開啟
 			LinkConfirmCancel: 取消
+			HeroHakuto: 白棠
+			HeroSekien: 赤焰
+			HeroShadow: 暗影
+			HeroAoiro: 青蘿
+			HeroKaijin: 灰燼
+			HeroHakutoRole: "冰霜控制・治療"
+			HeroSekienRole: "烈焰先鋒・涅槃"
+			HeroShadowRole: "虛空界躍刺客"
+			HeroAoiroRole: "荊棘劇毒遊俠"
+			HeroKaijinRole: "灰霧築壘策士"
+			UltHakuto: "終極技：白棠花開"
+			UltSekien: "終極技：炎陽超新星"
+			UltShadow: "終極技：群影吞噬"
+			UltAoiro: "終極技：青棘毒雨"
+			UltKaijin: "終極技：灰霧穹壘"
+			BiomeForest: 森林
+			BiomeSnow: 雪原
+			BiomeJungle: 叢林
+			BiomeDesert: 沙漠
+			BiomeCorruption: 腐化／猩紅
+			BiomeUnderworld: 地獄
+			BiomeForestDesc: "第 1 回合 +1 靈能（碎界樹調和）"
+			BiomeSnowDesc: "寒霜 +1 層、碎裂傷害 +3"
+			BiomeJungleDesc: "劇毒 +2、荊棘燃爆 +3"
+			BiomeDesertDesc: "高地增傷 +35%、烈焰 +1"
+			BiomeCorruptionDesc: "界躍距離 +1、易傷 +1 回合"
+			BiomeUnderworldDesc: "烈焰傷害 +3、野火圈數 +1"
+			NodeSkirmish: 遭遇戰
+			NodeElite: 菁英戰
+			NodeEvent: 奇遇神龕
+			NodeShop: 星使商舖
+			NodeRelic: 遺物庫
+			NodeRest: 營火休整
+			NodeBoss: "星辰巨像"
+			Card_EmberBolt: 餘燼火矢
+			Card_WildfireWave: 野火湧浪
+			Card_CinderDetonate: 燼核引爆
+			Card_SolarFlare: 炎陽耀斑
+			Card_FrostLance: 寒鋒冰錐
+			Card_GlacialNova: 永凍新星
+			Card_PermafrostWard: 冰晶守護
+			Card_ShatterSpike: 碎冰穿刺
+			Card_RiftPulse: 界躍衝擊
+			Card_ShadowStep: 影步折躍
+			Card_VoidMark: 虛空印記
+			Card_AbyssalPull: 深淵牽引
+			Card_BriarSnare: 荊棘纏繞
+			Card_VenomDart: 毒刺連射
+			Card_ThornBloom: 繁棘綻放
+			Card_SporeCloud: 毒孢迷霧
+			Card_BastionRaise: 築壘升壁
+			Card_AshVeil: 灰霧護幕
+			Card_StarlightMend: 白蓮聖詠
+			Card_TectonicSlam: 岩震重擊
+			Card_HighGroundLeap: 登高躍升
+			Card_AstrolabeSurge: 星盤湧動
+			Card_ElementalConduit: 元素導流
+			Card_StarfallBeam: 星隕光束
+			ExpRelic_FrostMirror: 霜鏡
+			ExpRelic_PhoenixAsh: 鳳凰餘燼
+			ExpRelic_RiftCompass: 界躍羅盤
+			ExpRelic_BriarCrown: 荊棘冠冕
+			ExpRelic_AstralPrism: 星界稜鏡
+			ExpRelic_HighlandCrest: 高地徽章
+			ExpRelic_StarwoodBark: 星木樹皮
+			ExpRelic_CinderLens: 餘燼透鏡
+			ExpRelic_ObsidianIdol: 黑曜石偶
+			ExpRelic_MoonlitDew: 月華露
+			ExpRelic_ShatteredHourglass: 碎界沙漏
+			ExpRelic_WorldTreeSeed: 碎界樹種子
+			TrialTitle_0: "野火連橋"
+			TrialHint_0: "先在 (3,2) 空地施放荊棘搭橋，再對 (2,2) 施放烈焰點燃整條火路擊敗兩名敵人。"
+			TrialTitle_1: "荊棘燃爆"
+			TrialHint_1: "先以荊棘纏繞 (3,3) 的敵人，再用烈焰直接引爆完成斬殺。"
+			TrialTitle_2: "永凍連鎖"
+			TrialHint_2: "對 (2,2) 連續施放兩次寒霜凍結水面並疊滿 3 層寒霜觸發碎裂爆發。"
+			TrialTitle_3: "蒸氣熱衝擊"
+			TrialHint_3: "先對 (2,2) 草叢施放烈焰點燃東側草鏈，再以寒霜滅火觸發蒸氣熱衝擊。"
+			TrialTitle_4: "雙淵界躍"
+			TrialHint_4: "以向東的界躍將兩名重甲敵人分別震退墜入東側雙深淵。"
+			TrialTitle_5: "黑曜撞牆"
+			TrialHint_5: "先於 (4,3) 築牆升起石壁，再從 (2,3) 向東施放界躍將敵人撞牆擊殺。"
+			TrialTitle_6: "三元斬殺"
+			TrialHint_6: "3 步清場：寒霜碎裂 (1,1)、向東界躍將 (4,1) 推落深淵、烈焰引爆 (2,4)。"
+			TrialTitle_7: "碎界匯聚"
+			TrialHint_7: "先以荊棘與烈焰引爆 (4,2) 清除東翼，再將 (2,2) 向南界躍推落深淵。"
 		}
 	}
 }

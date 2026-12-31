@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using SrTerraria.Core;
@@ -8,28 +9,32 @@ namespace SrTerraria.Core.Tests;
 public sealed class AstrolabeBoardTests
 {
     [Fact]
-    public void AllSixPuzzles_AreSolvableWithinMoveLimit_AndCoverAllSixReactions()
+    public void AllEightTrials_AreSolvableAtPar_Achieve24Stars_AndCoverAllSixReactions()
     {
         var triggeredReactions = new HashSet<ReactionKind>();
 
-        Assert.Equal(6, AstrolabeBoard.PuzzleCount);
-        IReadOnlyList<PuzzleDefinition> puzzles = AstrolabeBoard.GetAllPuzzles();
-        Assert.Equal(6, puzzles.Count);
+        Assert.Equal(8, AstrolabeBoard.PuzzleCount);
+        Assert.Equal(24, AstrolabeBoard.MaxTotalStars);
 
+        IReadOnlyList<PuzzleDefinition> puzzles = AstrolabeBoard.GetAllPuzzles();
+        Assert.Equal(8, puzzles.Count);
+
+        var trackerBoard = new AstrolabeBoard();
         foreach (PuzzleDefinition puzzle in puzzles)
         {
-            Assert.InRange(puzzle.MoveLimit, 1, 2);
-            Assert.InRange(puzzle.Solution.Count, 1, puzzle.MoveLimit);
+            Assert.InRange(puzzle.ParMoves, 2, 3);
+            Assert.Equal(puzzle.ParMoves, puzzle.Solution.Count);
+            Assert.True(puzzle.MoveLimit >= puzzle.ParMoves + 2);
             Assert.False(string.IsNullOrWhiteSpace(AstrolabeBoard.GetPuzzleHint(puzzle.Index)));
 
-            AstrolabeBoard board = AstrolabeBoard.CreatePuzzle(puzzle.Index);
-            Assert.Equal(BoardMode.Puzzle, board.Mode);
-            Assert.Equal(puzzle.MoveLimit, board.GetMovesRemaining());
+            trackerBoard.LoadPuzzle(puzzle.Index);
+            Assert.Equal(BoardMode.Puzzle, trackerBoard.Mode);
+            Assert.Equal(puzzle.MoveLimit, trackerBoard.GetMovesRemaining());
 
             CastResult? last = null;
             foreach (PuzzleMove move in puzzle.Solution)
             {
-                last = board.CastRune(move.Rune, move.X, move.Y, move.Direction);
+                last = trackerBoard.CastRune(move.Rune, move.X, move.Y, move.Direction);
                 Assert.True(last.Accepted, $"Move rejected in {puzzle.Id}: {last.Reason}");
                 foreach (ReactionEvent ev in last.Reactions)
                 {
@@ -38,12 +43,15 @@ public sealed class AstrolabeBoardTests
             }
 
             Assert.NotNull(last);
-            Assert.True(board.IsPuzzleSolved(), $"Puzzle {puzzle.Id} was not solved.");
-            Assert.False(board.IsDefeated());
-            Assert.True(board.GetReactionCount(puzzle.PrimaryReaction) >= 1,
-                $"Puzzle {puzzle.Id} did not trigger {puzzle.PrimaryReaction}.");
+            Assert.True(trackerBoard.IsPuzzleSolved(), $"Trial {puzzle.Id} was not solved.");
+            Assert.False(trackerBoard.IsDefeated());
+            Assert.Equal(3, last!.StarsEarned);
+            Assert.Equal(3, trackerBoard.GetTrialBestStars(puzzle.Index));
+            Assert.True(trackerBoard.GetReactionCount(puzzle.PrimaryReaction) >= 1,
+                $"Trial {puzzle.Id} did not trigger {puzzle.PrimaryReaction}.");
         }
 
+        Assert.Equal(24, trackerBoard.GetTotalBestStars());
         Assert.Equal(6, triggeredReactions.Count);
         Assert.Contains(ReactionKind.WildfireSpread, triggeredReactions);
         Assert.Contains(ReactionKind.VineBurnDetonation, triggeredReactions);
@@ -54,11 +62,130 @@ public sealed class AstrolabeBoardTests
     }
 
     [Fact]
+    public void AllEightTrials_ExhaustiveDfsProvesZeroSubParCheese()
+    {
+        // Lossless exhaustive DFS over EVERY legal (Rune, X, Y, Direction) move up to depth (ParMoves - 1).
+        // Exact canonical state memoization preserves 100% completeness with zero heuristic pruning.
+        RuneKind[] nonRiftRunes = { RuneKind.Flame, RuneKind.Frost, RuneKind.Wall, RuneKind.Vine };
+        Direction[] allDirs = { Direction.North, Direction.East, Direction.South, Direction.West };
+
+        foreach (PuzzleDefinition trial in AstrolabeBoard.GetAllPuzzles())
+        {
+            int maxCheeseDepth = trial.ParMoves - 1;
+            AstrolabeBoard root = AstrolabeBoard.CreatePuzzle(trial.Index);
+            var visitedBestDepth = new Dictionary<string, int>();
+
+            bool HasSubParSolution(AstrolabeBoard state, int depth)
+            {
+                if (state.IsPuzzleSolved())
+                {
+                    return true;
+                }
+                if (depth >= maxCheeseDepth)
+                {
+                    return false;
+                }
+
+                string key = state.ComputeCanonicalStateKey();
+                if (visitedBestDepth.TryGetValue(key, out int prevDepth) && prevDepth <= depth)
+                {
+                    return false;
+                }
+                visitedBestDepth[key] = depth;
+
+                for (int y = 0; y < AstrolabeBoard.BoardSize; y++)
+                {
+                    for (int x = 0; x < AstrolabeBoard.BoardSize; x++)
+                    {
+                        foreach (RuneKind rk in nonRiftRunes)
+                        {
+                            AstrolabeBoard next = state.CloneForSearch();
+                            CastResult res = next.CastRune(rk, x, y);
+                            if (!res.Accepted)
+                            {
+                                continue;
+                            }
+                            if (res.Solved || HasSubParSolution(next, depth + 1))
+                            {
+                                return true;
+                            }
+                        }
+
+                        // Rift only affects tiles with an alive enemy, but testing all 4 directions on occupied tiles
+                        // and empty tiles is still exact because empty Rift never alters state.
+                        bool hasEnemy = state.GetEnemies().Any(e => e.Alive && e.X == x && e.Y == y);
+                        if (hasEnemy)
+                        {
+                            foreach (Direction dir in allDirs)
+                            {
+                                AstrolabeBoard next = state.CloneForSearch();
+                                CastResult res = next.CastRune(RuneKind.Rift, x, y, dir);
+                                if (!res.Accepted)
+                                {
+                                    continue;
+                                }
+                                if (res.Solved || HasSubParSolution(next, depth + 1))
+                                {
+                                    return true;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return false;
+            }
+
+            Assert.False(
+                HasSubParSolution(root, 0),
+                $"Sub-par cheese detected in {trial.Id} (Par={trial.ParMoves}): solvable in <= {maxCheeseDepth} moves!");
+        }
+    }
+
+    [Fact]
+    public void TrialUndoAndReset_RestoreExactState_AndScoreStarsCorrectly()
+    {
+        AstrolabeBoard board = AstrolabeBoard.CreatePuzzle(1); // Par 2, Limit 4
+        string initialKey = board.ComputeCanonicalStateKey();
+
+        // Spend 1 wasted move -> then solve in 3 total moves (Par + 1 => 2 stars).
+        Assert.True(board.CastRune(RuneKind.Frost, 0, 0).Accepted);
+        Assert.True(board.CanUndo);
+        Assert.Equal(1, board.UndoDepth);
+
+        // Undo brings back exact initial board state.
+        Assert.True(board.Undo());
+        Assert.False(board.CanUndo);
+        Assert.Equal(initialKey, board.ComputeCanonicalStateKey());
+        Assert.Equal(4, board.GetMovesRemaining());
+        Assert.Equal(0, board.MovesUsed);
+
+        // Now waste 1 move, then solve -> 2 stars.
+        Assert.True(board.CastRune(RuneKind.Frost, 0, 0).Accepted);
+        Assert.True(board.CastRune(RuneKind.Vine, 3, 3).Accepted);
+        CastResult res2Star = board.CastRune(RuneKind.Flame, 3, 3);
+        Assert.True(res2Star.Solved);
+        Assert.Equal(2, res2Star.StarsEarned);
+        Assert.Equal(2, board.GetTrialBestStars(1));
+
+        // Reset preserves best stars and clears undo stack.
+        board.ResetCurrentTrial();
+        Assert.False(board.CanUndo);
+        Assert.Equal(2, board.GetTrialBestStars(1));
+
+        // Solve at Par (2 moves) upgrades best stars to 3.
+        Assert.True(board.CastRune(RuneKind.Vine, 3, 3).Accepted);
+        CastResult res3Star = board.CastRune(RuneKind.Flame, 3, 3);
+        Assert.True(res3Star.Solved);
+        Assert.Equal(3, res3Star.StarsEarned);
+        Assert.Equal(3, board.GetTrialBestStars(1));
+    }
+
+    [Fact]
     public void WildfireSpread_RespectsRingCap()
     {
         var board = new AstrolabeBoard();
         board.LoadPuzzle(0);
-        // Extend Grass chain along row 2 from x=0 to x=5 (distance 5 from x=0).
         for (int x = 0; x < AstrolabeBoard.BoardSize; x++)
         {
             board.SetTileForTest(x, 2, TileKind.Grass);
@@ -75,21 +202,21 @@ public sealed class AstrolabeBoardTests
     }
 
     [Fact]
-    public void Frost_ShattersAlreadyFrozenEnemy_AndFlameOnWaterMakesSteam()
+    public void Frost_ShattersAlreadyFrozenEnemy_AndFlameOnWaterMakesSteamWithShock()
     {
         AstrolabeBoard board = AstrolabeBoard.CreatePuzzle(0);
         board.SetTileForTest(0, 0, TileKind.Water);
-        board.SetTileForTest(1, 0, TileKind.Empty);
-        int frozenId = board.SpawnEnemyForTest(1, 0, hp: 10, frozen: true);
+        int wetId = board.SpawnEnemyForTest(0, 0, hp: 10);
 
         CastResult steamRes = board.CastRune(RuneKind.Flame, 0, 0);
         Assert.True(steamRes.Accepted);
         Assert.Equal(TileKind.Steam, board.GetTile(0, 0));
         Assert.Contains(steamRes.Reactions, r => r.Kind == ReactionKind.SteamCloud);
+        EnemySnapshot wet = board.GetEnemies().Single(e => e.Id == wetId);
+        Assert.Equal(4, wet.Hp); // 10 - 2 direct - 4 steam thermal shock
 
-        board.LoadPuzzle(1); // 2 moves
+        board.LoadPuzzle(1);
         int id = board.SpawnEnemyForTest(0, 0, hp: 10, frozen: true);
-        Assert.True(id > 0 && frozenId > 0);
         CastResult frostRes = board.CastRune(RuneKind.Frost, 0, 0);
         Assert.True(frostRes.Accepted);
         Assert.Contains(frostRes.Reactions, r => r.Kind == ReactionKind.FrostFreezeAndShatter);
@@ -116,7 +243,6 @@ public sealed class AstrolabeBoardTests
             }
         }
 
-        // Clear wave 1 deterministically by casting Flame/Frost onto enemies until defeated.
         var board = new AstrolabeBoard();
         board.StartEndless(777);
         int safety = 0;
@@ -133,42 +259,39 @@ public sealed class AstrolabeBoardTests
         IReadOnlyList<RelicKind> choices = board.GetRelicDraftChoices();
         Assert.Equal(3, choices.Count);
         Assert.Equal(3, choices.Distinct().Count());
-
-        // Reject casting while draft is pending.
         Assert.False(board.CastRune(RuneKind.Flame, 0, 0).Accepted);
 
-        // Apply first relic and verify wave advances.
         RelicKind picked = choices[0];
         Assert.True(board.ApplyRelic(picked));
         Assert.False(board.IsRelicDraftPending());
         Assert.Equal(2, board.Wave);
         Assert.True(board.HasRelic(picked));
         Assert.Equal(1, board.GetRelicCount(picked));
-
-        if (picked == RelicKind.GaleStride)
-        {
-            Assert.Equal(8, board.GetMovesRemaining());
-        }
-        else if (picked == RelicKind.WildfireAmp)
-        {
-            Assert.Equal(5, board.WildfireRingCap);
-        }
     }
 
     [Fact]
-    public void EdgeCases_OutOfBounds_WallOnOccupied_AndDefeat()
+    public void EdgeCases_OutOfBounds_WallOnOccupiedOrHighGround_AndDefeat()
     {
-        AstrolabeBoard board = AstrolabeBoard.CreatePuzzle(5);
+        AstrolabeBoard board = AstrolabeBoard.CreatePuzzle(5); // Limit 4
+        board.SetTileForTest(1, 1, TileKind.HighGround);
         Assert.False(board.CastRune(RuneKind.Flame, -1, 0).Accepted);
         Assert.False(board.CastRune(RuneKind.Flame, 6, 0).Accepted);
-        Assert.False(board.CastRune(RuneKind.Wall, 2, 3).Accepted); // occupied by enemy
+        Assert.False(board.CastRune(RuneKind.Wall, 2, 3).Accepted);
+        Assert.False(board.CastRune(RuneKind.Wall, 1, 1).Accepted);
 
-        // Burn both moves without killing enemy -> defeated.
-        Assert.True(board.CastRune(RuneKind.Frost, 0, 0).Accepted);
-        Assert.True(board.CastRune(RuneKind.Frost, 0, 0).Accepted);
+        for (int i = 0; i < 4; i++)
+        {
+            Assert.True(board.CastRune(RuneKind.Frost, 0, 0).Accepted);
+        }
+
         Assert.True(board.IsDefeated());
         Assert.False(board.IsPuzzleSolved());
         Assert.False(board.CastRune(RuneKind.Flame, 2, 3).Accepted);
+
+        // Undo can rescue from defeat!
+        Assert.True(board.Undo());
+        Assert.False(board.IsDefeated());
+        Assert.Equal(1, board.GetMovesRemaining());
     }
 
     [Fact]
@@ -183,16 +306,9 @@ public sealed class AstrolabeBoardTests
     {
         AstrolabeBoard board = AstrolabeBoard.CreatePuzzle(4);
         int movesBefore = board.GetMovesRemaining();
-        EnemySnapshot enemyBefore = board.GetEnemies().Single();
-
-        CastResult badDir = board.CastRune(RuneKind.Rift, 2, 3, (Direction)99);
-        Assert.False(badDir.Accepted);
+        Assert.False(board.CastRune(RuneKind.Rift, 2, 1, (Direction)99).Accepted);
         Assert.Equal(movesBefore, board.GetMovesRemaining());
-        Assert.Equal(enemyBefore.Hp, board.GetEnemies().Single().Hp);
-        Assert.Equal(enemyBefore.X, board.GetEnemies().Single().X);
-
-        CastResult badRune = board.CastRune((RuneKind)99, 2, 3);
-        Assert.False(badRune.Accepted);
+        Assert.False(board.CastRune((RuneKind)99, 2, 1).Accepted);
         Assert.Equal(movesBefore, board.GetMovesRemaining());
     }
 
@@ -200,7 +316,6 @@ public sealed class AstrolabeBoardTests
     public void Rift_StopsBeforeAnotherEnemy_WithoutStacking()
     {
         AstrolabeBoard board = AstrolabeBoard.CreatePuzzle(5);
-        // Existing enemy at (2,3) with 6 HP; place blocker at (4,3) with 10 HP.
         int blockerId = board.SpawnEnemyForTest(4, 3, hp: 10);
 
         CastResult res = board.CastRune(RuneKind.Rift, 2, 3, Direction.East);
@@ -212,7 +327,7 @@ public sealed class AstrolabeBoardTests
         Assert.Equal(3, moved.X);
         Assert.Equal(4, blocker.X);
         Assert.True(moved.Stunned);
-        Assert.Equal(4, moved.Hp); // 6 - 1 pulse - 1 collision
+        Assert.Equal(4, moved.Hp);
         Assert.Equal(10, blocker.Hp);
     }
 

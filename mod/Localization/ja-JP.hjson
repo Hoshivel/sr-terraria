@@ -23,7 +23,37 @@ Mods: {
 			}
 			ShatteredAstrolabeItem: {
 				DisplayName: 碎界の星盤
-				Tooltip: "独立した6×6の「碎界星盤」ボードを開きます（キー: K）。"
+				Tooltip: "独自描画2.5D「碎界星盤」キャンバスを開きます（キー: K）：星途破局1.0 & 元素錬金試練（全8面）。"
+			}
+			AstralSandboxTableItem: {
+				DisplayName: 星盤の砂盤卓
+				Tooltip: "設置可能な3×2黒曜石と黄金の祭壇。上空にホログラムの碎界樹を投影し、右クリックで星盤を開きます。"
+			}
+			FrostMirrorAccessory: {
+				DisplayName: 氷霜の鏡
+				Tooltip: "防御力+4、冷気・凍結無効。被弾時に敵へ氷霜を付与し氷霜のルーン杖を強化します。"
+			}
+			PhoenixAshAccessory: {
+				DisplayName: 鳳凰の灰
+				Tooltip: "溶岩耐性・燃焼無効。HP35%以下で余燼爆発を起こしHP25回復（クールダウン20秒）。"
+			}
+			RiftCompassAccessory: {
+				DisplayName: 界躍の羅針盤
+				Tooltip: "移動速度+14%・ノックバック無効。界躍のルーン杖の押出距離と激突ダメージを強化します。"
+			}
+			BriarCrownAccessory: {
+				DisplayName: 荊棘の冠
+				Tooltip: "自然回復+3・棘ダメージ35%。荊棘のルーン杖の毒と拘束効果を強化します。"
+			}
+			AstralPrismAccessory: {
+				DisplayName: 星界プリズム
+				Tooltip: "最大マナ+40、マナ消費-10%、魔法ダメージ+8%、魔法会心+5%。全ルーン杖と共鳴します。"
+			}
+		}
+
+		Tiles: {
+			AstralSandboxTableTile: {
+				MapEntry: 星盤の砂盤卓
 			}
 		}
 
@@ -60,7 +90,7 @@ Mods: {
 
 				ShowAstrolabeHint: {
 					Label: 星盤ヒントを表示
-					Tooltip: "ワールド参加時にキー K の案内メッセージをチャットへ表示します。"
+					Tooltip: "ワールド参加時にキー K や星盤の砂盤卓の案内メッセージをチャットへ表示します。"
 				}
 			}
 		}
@@ -72,59 +102,173 @@ Mods: {
 		}
 
 		Messages: {
-			WelcomeHint: "[碎界] Kキーまたは「碎界の星盤」で独立した6×6の元素ボードを開けます。"
+			WelcomeHint: "[碎界 v1.0.0] Kキー、碎界の星盤、または星盤の砂盤卓の右クリックで2.5D星盤を開けます。"
 		}
 
 		UI: {
 			Title: 碎界星盤
-			TabBoard: "> 星盤ボード"
-			TabCodex: "* 元素図鑑"
-			TabAbout: "@ 碎界について"
-			PuzzlesHeader: "パズル（1〜2手）"
-			EndlessButton: 無限ウェーブ
-			EndlessStarted: "無限ウェーブ開始。敵を全滅させるとレリック3択が出現します。"
-			ResetButton: リセット
-			ResetDone: "ボードをリセットしました。"
+			TabExpedition: "星途破局 1.0"
+			TabTrials: "元素錬金試練 (8面)"
+			TabCodex: "星枢図鑑＆リンク"
+			FooterHint: "左クリックで実行｜右クリックでキャンセル・界躍方向切替｜現在のバイオームと常時共鳴"
+			DraftHeader: "碎界の英雄5人から3人を選抜 — 碎界樹の星図遠征"
+			BiomeResonanceLabel: 現在のバイオーム共鳴
+			DraftPicked: "[編成中]"
+			DraftPick: "英雄を選択"
+			LaunchExpedition: "星図へ出発"
+			ConstellationReady: "碎界樹10ノード星図を展開。発光ノードを選択してください。"
+			CoinsLabel: 星幣
+			RelicsLabel: レリック
+			NewRunButton: "新しい遠征"
+			EnergyLabel: エネルギー
+			MoveButton: "手動移動 (BFS)"
+			UltButton: "アルティメット"
+			DirectionHeader: 界躍方向
+			HighGroundHint: "高地から攻撃で+25%ダメージ（砂漠で+35%）"
+			EndTurnButton: "ターン終了"
+			NextTurnToast: "敵ターン完了。新たな手札をドローしました。"
+			NotEnoughEnergy: "エネルギーが不足しています。"
+			MovedToast: "英雄が移動しました。"
+			CardPlayedToast: "戦術カードを使用しました。"
+			RewardHeader: "勝利報酬 — カードまたはレリックを選択"
+			ContinueButton: "星図へ戻る"
+			EventTitle: "碎界樹の祠"
+			EventDesc: "ホログラムの枝から星の露が滴り落ちる。選択してください："
+			EventChoiceDew: "碎界樹の露を飲む：全員HP+12回復＆星幣+25"
+			EventChoiceForge: "星盤デッキを鍛える：カード1枚強化(+)、全員HP-5"
+			EventChoiceVault: "封印レリックを開封：ランダムなレリック1個（スコア+40）"
+			ShopTitle: "星使の商店"
+			ShopHealButton: "野営の宴：全員HP+14回復 (25星幣)"
+			ShopUpgradeButton: "星炉強化：カード1枚強化 (30星幣)"
+			RestTitle: "碎界樹の焚き火"
+			RestHealButton: "休息と癒し（全員HP35%回復）"
+			RestUpgradeButton: "星火鍛造（カード1枚強化）"
+			VictoryTitle: "星辰巨像を撃破 — 遠征完全制覇！"
+			DefeatTitle: "パーティ全滅 — 遠征終了"
+			ScoreLabel: スコア
+			PhoenixBadge: "パッシブ：鳳凰転生"
+			TrialsHeader: "元素錬金試練（最大24★）"
+			MovesLabel: 残り手数
 			RunesHeader: 元素ルーン
 			RuneFlame: 烈焔
 			RuneFrost: 氷霜
 			RuneWall: 築壁
 			RuneVine: 荊棘
 			RuneRift: 界躍
-			DirectionHeader: 界躍方向
-			RelicDraftHeader: "レリックを1つ選択"
-			RelicWildfireAmp: "烈火増幅 (+2範囲 / +3起爆)"
-			RelicPermafrostShatter: "永久凍土粉砕 (+3粉砕)"
-			RelicGaleStride: "疾風の歩み (毎波+2手)"
-			RelicDoubleKnockback: "倍距衝撃 (+2ノックバック)"
-			RelicApplied: "レリックを適用し、次のウェーブを開始しました。"
-			ModePuzzle: パズル
-			ModeEndless: 無限
+			UndoButton: 一手戻す
+			UndoDone: "直前の操作を元に戻しました。"
+			ResetButton: リセット
+			ResetDone: "試練をリセットしました。"
 			StateSolved: "[クリア]"
-			StateDefeated: "[失敗]"
-			MovesLabel: 残り手数
-			ScoreLabel: スコア
-			ReactionsLabel: 反応数
 			CodexTitle: "6つの元素反応リファレンス"
-			CodexWildfire: "延焼: 草への烈焔は隣接する草へ連鎖します（範囲上限あり）。"
-			CodexVine: "荊起爆: 蔦または拘束中の敵に烈焔を当てると範囲起爆します。"
-			CodexFrost: "凍結粉砕: 寒気3スタック、または凍結中の敵への氷霜で粉砕ダメージ。"
-			CodexSteam: "蒸気雲: 水への烈焔、または炎への氷霜で一時的な蒸気を生成。"
-			CodexChasm: "奈落落とし: 敵を深淵タイルへ押し出すと即死させます。"
-			CodexWallSlam: "壁激突: 敵を石壁や端へ叩きつけると追加ダメージ＋スタン。"
-			CodexHotkey: "ヒント: いつでもKキー、または碎界の星盤から開けます。"
-			AboutBody: "碎界: 元素の杖と星盤 v0.1.0 (Hoshivel, Apache-2.0)"
-			AboutNote: "外部リンクは許可リスト検証と確認後にのみ開きます。"
-			LinkWebsite: 公式サイト
+			CodexWildfire: "延焼：草・蔦への烈焔が隣接する草へ連鎖拡散します。"
+			CodexVine: "荊起爆：蔦または拘束・移動不可の敵へ烈焔を当てると範囲起爆。"
+			CodexFrost: "凍結粉砕：氷霜3スタックで凍結し、粉砕追加ダメージを与えます。"
+			CodexSteam: "蒸気熱衝撃：水への烈焔・炎への氷霜で蒸気と追加ダメージ。"
+			CodexChasm: "奈落落とし：通常敵を深淵タイルへ押し出すと即死させます。"
+			CodexWallSlam: "壁激突：石壁や盤端へ叩きつけると追加ダメージ＋スタン。"
+			CodexBiomesTitle: "テラリア6大バイオーム共鳴"
+			CodexHotkey: "ヒント：Kキー、碎界の星盤、または星盤の砂盤卓から開けます。"
+			AboutBody: "碎界: 元素の杖と星盤 v1.0.0 (Hoshivel, Apache-2.0)"
+			AboutNote: "外部リンクは許可リスト検証と二段階確認後にのみ開きます。"
 			LinkDemo: 無料ブラウザ体験版
+			LinkWebsite: 公式サイト
+			LinkHoshivel: Hoshivel ポータル
+			LinkRepo: "GitHub (sr-terraria)"
 			LinkSrMc: "Minecraft (sr-mc)"
 			LinkSrMini: "2Dミニ版 (sr-mini)"
 			LinkSrWallpaper: "インタラクティブ壁紙"
 			LinkIssues: 不具合報告
 			LinkHint: "上のリンクをクリックするとURLを確認できます。"
-			LinkConfirmPrompt: "外部URLを開きますか:"
+			LinkConfirmPrompt: "外部HTTPS URLを開きますか："
 			LinkConfirmOpen: 確認して開く
 			LinkConfirmCancel: キャンセル
+			HeroHakuto: 白棠
+			HeroSekien: 赤焰
+			HeroShadow: 暗影
+			HeroAoiro: 青蘿
+			HeroKaijin: 灰燼
+			HeroHakutoRole: "氷霜制御・回復"
+			HeroSekienRole: "烈焔先鋒・転生"
+			HeroShadowRole: "虚空界躍アサシン"
+			HeroAoiroRole: "荊棘毒レンジャー"
+			HeroKaijinRole: "灰霧築壁タクティシャン"
+			UltHakuto: "奥義：白棠花開"
+			UltSekien: "奥義：炎陽スーパーノヴァ"
+			UltShadow: "奥義：群影呑噬"
+			UltAoiro: "奥義：青棘毒雨"
+			UltKaijin: "奥義：灰霧の砦"
+			BiomeForest: 森林
+			BiomeSnow: 雪原
+			BiomeJungle: ジャングル
+			BiomeDesert: 砂漠
+			BiomeCorruption: 不浄・真紅
+			BiomeUnderworld: 地獄
+			BiomeForestDesc: "1ターン目エネルギー+1（碎界樹の調和）"
+			BiomeSnowDesc: "氷霜+1スタック＆粉砕ダメージ+3"
+			BiomeJungleDesc: "毒+2＆荊起爆ダメージ+3"
+			BiomeDesertDesc: "高地ボーナス+35%＆烈焔+1"
+			BiomeCorruptionDesc: "界躍距離+1＆脆弱+1ターン"
+			BiomeUnderworldDesc: "烈焔ダメージ+3＆延焼範囲+1"
+			NodeSkirmish: 遭遇戦
+			NodeElite: エリート
+			NodeEvent: 祠イベント
+			NodeShop: 星使商店
+			NodeRelic: レリック庫
+			NodeRest: 焚き火
+			NodeBoss: "星辰巨像"
+			Card_EmberBolt: 余燼の矢
+			Card_WildfireWave: 延焼の波
+			Card_CinderDetonate: 燼核起爆
+			Card_SolarFlare: ソーラーフレア
+			Card_FrostLance: 氷鋒の槍
+			Card_GlacialNova: 永凍ノヴァ
+			Card_PermafrostWard: 氷晶守護
+			Card_ShatterSpike: 砕氷の棘
+			Card_RiftPulse: 界躍パルス
+			Card_ShadowStep: 影歩跳躍
+			Card_VoidMark: 虚空の刻印
+			Card_AbyssalPull: 深淵牽引
+			Card_BriarSnare: 荊棘の罠
+			Card_VenomDart: 毒棘射撃
+			Card_ThornBloom: 荊花の開花
+			Card_SporeCloud: 毒胞子の霧
+			Card_BastionRaise: 築壁隆起
+			Card_AshVeil: 灰霧の帳
+			Card_StarlightMend: 白蓮聖詠
+			Card_TectonicSlam: 地殻強打
+			Card_HighGroundLeap: 高地跳躍
+			Card_AstrolabeSurge: 星盤の奔流
+			Card_ElementalConduit: 元素導流
+			Card_StarfallBeam: 星隕光線
+			ExpRelic_FrostMirror: 氷霜の鏡
+			ExpRelic_PhoenixAsh: 鳳凰の灰
+			ExpRelic_RiftCompass: 界躍の羅針盤
+			ExpRelic_BriarCrown: 荊棘の冠
+			ExpRelic_AstralPrism: 星界プリズム
+			ExpRelic_HighlandCrest: 高地の紋章
+			ExpRelic_StarwoodBark: 星木の樹皮
+			ExpRelic_CinderLens: 余燼のレンズ
+			ExpRelic_ObsidianIdol: 黒曜の偶像
+			ExpRelic_MoonlitDew: 月華の露
+			ExpRelic_ShatteredHourglass: 碎界の砂時計
+			ExpRelic_WorldTreeSeed: 碎界樹の種子
+			TrialTitle_0: "延焼の架け橋"
+			TrialHint_0: "(3,2) の空きマスへ荊棘で橋を架け、(2,2) に烈焔を放ち2体を一掃する。"
+			TrialTitle_1: "荊棘起爆"
+			TrialHint_1: "まず (3,3) の敵を荊棘で拘束し、続けて烈焔で起爆して撃破する。"
+			TrialTitle_2: "永凍連鎖"
+			TrialHint_2: "(2,2) へ氷霜を2回放ち水面を凍結させ、3スタック粉砕で撃破する。"
+			TrialTitle_3: "蒸気熱衝撃"
+			TrialHint_3: "(2,2) の草を烈焔で点火して東側を焼き、氷霜で消火して蒸気衝撃を起こす。"
+			TrialTitle_4: "双淵の界躍"
+			TrialHint_4: "東向きの界躍で2体の重装敵をそれぞれの深淵へ押し落とす。"
+			TrialTitle_5: "黒曜の壁激突"
+			TrialHint_5: "(4,3) に築壁で石壁を立て、(2,3) から東向きの界躍で敵を叩きつける。"
+			TrialTitle_6: "三元素の連撃"
+			TrialHint_6: "3手で掃討：(1,1) を氷霜粉砕、(4,1) を東へ界躍落とし、(2,4) を烈焔起爆。"
+			TrialTitle_7: "碎界の収束"
+			TrialHint_7: "(4,2) を荊棘と烈焔で起爆して東翼を掃討し、(2,2) を南向きの界躍で深淵へ落とす。"
 		}
 	}
 }

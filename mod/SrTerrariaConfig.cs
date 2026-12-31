@@ -1,5 +1,7 @@
 using System.ComponentModel;
 using SrTerraria.Core;
+using Terraria;
+using Terraria.ModLoader;
 using Terraria.ModLoader.Config;
 
 namespace SrTerraria;
@@ -25,9 +27,9 @@ public sealed class SrTerrariaConfig : ModConfig
 
     public override void OnChanged()
     {
-        if (Common.Systems.SrWorldSystem.IsLoaded)
+        if (!Main.gameMenu && Common.Systems.SrWorldSystem.IsLoaded)
         {
-            Terraria.ModLoader.ModContent.GetInstance<Common.Systems.SrWorldSystem>().ApplyConfig(this);
+            ModContent.GetInstance<Common.Systems.SrWorldSystem>().ApplyConfig(this);
         }
     }
 

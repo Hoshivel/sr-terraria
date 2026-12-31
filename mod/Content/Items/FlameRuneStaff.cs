@@ -20,6 +20,7 @@ public sealed class FlameRuneStaff : ModItem
     private const int SteamRestoreTicks = 240;
     private const int WildfireRestoreTicks = 300;
     private const int MeltRestoreTicks = 300;
+    private static readonly (int Dx, int Dy)[] CardinalDirs = { (1, 0), (-1, 0), (0, 1), (0, -1) };
 
     public override void SetDefaults()
     {
@@ -106,8 +107,6 @@ public sealed class FlameRuneStaff : ModItem
         queue.Enqueue((cx, cy, 0));
         visited.Add((cx, cy));
 
-        ReadOnlySpan<(int Dx, int Dy)> dirs = stackalloc (int, int)[] { (1, 0), (-1, 0), (0, 1), (0, -1) };
-
         while (queue.Count > 0)
         {
             var (tx, ty, ring) = queue.Dequeue();
@@ -135,7 +134,7 @@ public sealed class FlameRuneStaff : ModItem
             // Always expand out from the origin tile to seed neighboring grass/vines, then only through ignited tiles.
             if (ring == 0 || ignitable)
             {
-                foreach (var (dx, dy) in dirs)
+                foreach (var (dx, dy) in CardinalDirs)
                 {
                     int nx = tx + dx;
                     int ny = ty + dy;
@@ -162,8 +161,12 @@ public sealed class FlameRuneStaff : ModItem
                 continue;
             }
 
+            SrPlayer srPlayer = player.GetModPlayer<SrPlayer>();
+            int bonus = srPlayer.CurrentBiomeProfile.FlameDamageBonus
+                + (srPlayer.HasPhoenixAsh ? 6 : 0)
+                + (srPlayer.HasAstralPrism ? 4 : 0);
             bool isVineSnared = npc.HasBuff(BuffID.Poisoned);
-            int damage = isVineSnared ? BaseDamage + 28 : BaseDamage;
+            int damage = (isVineSnared ? BaseDamage + 28 + srPlayer.CurrentBiomeProfile.VineDetonationBonus : BaseDamage) + bonus;
             npc.AddBuff(BuffID.OnFire, 240);
             if (isVineSnared)
             {

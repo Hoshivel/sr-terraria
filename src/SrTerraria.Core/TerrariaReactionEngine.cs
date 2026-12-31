@@ -13,6 +13,35 @@ public enum EditKind
     VineSnare = 4,
 }
 
+/// <summary>
+/// Terraria biomes that resonate with both in-world elemental staves and the Astrolabe Expedition.
+/// </summary>
+public enum TerrariaBiomeKind
+{
+    Forest = 0,
+    Snow = 1,
+    Jungle = 2,
+    Desert = 3,
+    Corruption = 4,
+    Underworld = 5,
+}
+
+/// <summary>
+/// Deterministic tactical modifiers granted by live Terraria biome resonance.
+/// </summary>
+public readonly record struct BiomeResonanceProfile(
+    TerrariaBiomeKind Biome,
+    int FlameDamageBonus,
+    int FrostStackBonus,
+    int ShatterDamageBonus,
+    int PoisonDamageBonus,
+    int VineDetonationBonus,
+    int RiftDistanceBonus,
+    int HighGroundBonusPercent,
+    int WildfireRingBonus,
+    int TurnOneEnergyBonus,
+    int VulnerableDurationBonus);
+
 public readonly record struct TileCoord(int X, int Y);
 
 public readonly record struct TileSnapshot(
@@ -116,6 +145,103 @@ public sealed class TerrariaReactionEngine
     }
 
     public bool IsTracked(int x, int y) => _edits.ContainsKey(new TileCoord(x, y));
+
+    /// <summary>
+    /// Resolves player Terraria zone flags into a canonical resonance biome with deterministic priority.
+    /// </summary>
+    public static TerrariaBiomeKind ResolveLiveBiome(
+        bool underworld,
+        bool corruptOrCrimson,
+        bool snow,
+        bool jungle,
+        bool desert)
+    {
+        if (underworld) return TerrariaBiomeKind.Underworld;
+        if (corruptOrCrimson) return TerrariaBiomeKind.Corruption;
+        if (snow) return TerrariaBiomeKind.Snow;
+        if (jungle) return TerrariaBiomeKind.Jungle;
+        if (desert) return TerrariaBiomeKind.Desert;
+        return TerrariaBiomeKind.Forest;
+    }
+
+    /// <summary>
+    /// Returns the deterministic resonance bonus profile for a given Terraria biome.
+    /// </summary>
+    public static BiomeResonanceProfile GetBiomeResonance(TerrariaBiomeKind biome) => biome switch
+    {
+        TerrariaBiomeKind.Snow => new BiomeResonanceProfile(
+            Biome: TerrariaBiomeKind.Snow,
+            FlameDamageBonus: 0,
+            FrostStackBonus: 1,
+            ShatterDamageBonus: 3,
+            PoisonDamageBonus: 0,
+            VineDetonationBonus: 0,
+            RiftDistanceBonus: 0,
+            HighGroundBonusPercent: 0,
+            WildfireRingBonus: 0,
+            TurnOneEnergyBonus: 0,
+            VulnerableDurationBonus: 0),
+        TerrariaBiomeKind.Jungle => new BiomeResonanceProfile(
+            Biome: TerrariaBiomeKind.Jungle,
+            FlameDamageBonus: 0,
+            FrostStackBonus: 0,
+            ShatterDamageBonus: 0,
+            PoisonDamageBonus: 2,
+            VineDetonationBonus: 3,
+            RiftDistanceBonus: 0,
+            HighGroundBonusPercent: 0,
+            WildfireRingBonus: 0,
+            TurnOneEnergyBonus: 0,
+            VulnerableDurationBonus: 0),
+        TerrariaBiomeKind.Desert => new BiomeResonanceProfile(
+            Biome: TerrariaBiomeKind.Desert,
+            FlameDamageBonus: 1,
+            FrostStackBonus: 0,
+            ShatterDamageBonus: 0,
+            PoisonDamageBonus: 0,
+            VineDetonationBonus: 0,
+            RiftDistanceBonus: 0,
+            HighGroundBonusPercent: 10,
+            WildfireRingBonus: 0,
+            TurnOneEnergyBonus: 0,
+            VulnerableDurationBonus: 0),
+        TerrariaBiomeKind.Corruption => new BiomeResonanceProfile(
+            Biome: TerrariaBiomeKind.Corruption,
+            FlameDamageBonus: 0,
+            FrostStackBonus: 0,
+            ShatterDamageBonus: 0,
+            PoisonDamageBonus: 0,
+            VineDetonationBonus: 0,
+            RiftDistanceBonus: 1,
+            HighGroundBonusPercent: 0,
+            WildfireRingBonus: 0,
+            TurnOneEnergyBonus: 0,
+            VulnerableDurationBonus: 1),
+        TerrariaBiomeKind.Underworld => new BiomeResonanceProfile(
+            Biome: TerrariaBiomeKind.Underworld,
+            FlameDamageBonus: 3,
+            FrostStackBonus: 0,
+            ShatterDamageBonus: 0,
+            PoisonDamageBonus: 0,
+            VineDetonationBonus: 2,
+            RiftDistanceBonus: 0,
+            HighGroundBonusPercent: 0,
+            WildfireRingBonus: 1,
+            TurnOneEnergyBonus: 0,
+            VulnerableDurationBonus: 0),
+        _ => new BiomeResonanceProfile(
+            Biome: TerrariaBiomeKind.Forest,
+            FlameDamageBonus: 0,
+            FrostStackBonus: 0,
+            ShatterDamageBonus: 0,
+            PoisonDamageBonus: 0,
+            VineDetonationBonus: 0,
+            RiftDistanceBonus: 0,
+            HighGroundBonusPercent: 0,
+            WildfireRingBonus: 0,
+            TurnOneEnergyBonus: 1,
+            VulnerableDurationBonus: 0),
+    };
 
     /// <summary>
     /// Records a temporary tile edit. If the coordinate is already tracked, the ORIGINAL

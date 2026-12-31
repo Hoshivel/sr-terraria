@@ -99,12 +99,16 @@ public sealed class VineRuneStaff : ModItem
                 continue;
             }
 
-            npc.AddBuff(BuffID.Poisoned, 300);
+            SrPlayer srPlayer = player.GetModPlayer<SrPlayer>();
+            int bonus = srPlayer.CurrentBiomeProfile.PoisonDamageBonus * 2
+                + (srPlayer.HasBriarCrown ? 6 : 0)
+                + (srPlayer.HasAstralPrism ? 3 : 0);
+            npc.AddBuff(BuffID.Poisoned, srPlayer.HasBriarCrown ? 420 : 300);
             npc.velocity *= 0.25f;
             npc.netUpdate = true;
 
             int dir = npc.Center.X >= player.Center.X ? 1 : -1;
-            NPC.HitInfo hit = npc.CalculateHitInfo(BaseDamage, dir, false, BaseKnockBack, DamageClass.Magic);
+            NPC.HitInfo hit = npc.CalculateHitInfo(BaseDamage + bonus, dir, false, BaseKnockBack, DamageClass.Magic);
             npc.StrikeNPC(hit);
             if (Main.netMode == NetmodeID.Server)
             {

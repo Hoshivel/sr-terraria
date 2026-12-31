@@ -1,14 +1,15 @@
 {
   "name": "sr-terraria",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "Shattered Realms: Elemental Staves & Shattered Astrolabe mod for Terraria (tModLoader 1.4.4)",
+  "description": "Shattered Realms: Elemental Staves & Astrolabe v1.0.0 mod for Terraria (tModLoader 1.4.4)",
   "scripts": {
     "assets": "node scripts/gen-assets.mjs",
     "assets:check": "node scripts/gen-assets.mjs --check",
     "verify": "node scripts/verify-mod.mjs",
+    "previews": "node scripts/render-previews.mjs",
     "build": "node scripts/gen-assets.mjs --check && node scripts/verify-mod.mjs"
   }
 }
