@@ -53,7 +53,17 @@ public readonly record struct TileSnapshot(
     byte LiquidType,
     EditKind Kind,
     long ExpiryTick,
-    long SequenceId);
+    long SequenceId,
+    int PlacedTileType = TerrariaReactionEngine.PlacedUnknown)
+{
+    /// <summary>
+    /// Whether restoring overwrites nothing that the mod did not put there itself: the
+    /// coordinate is empty or still holds the temporary tile. Otherwise somebody has
+    /// built there since, and the snapshot has to be dropped.
+    /// </summary>
+    public bool CanRestoreOver(bool hasTile, ushort tileType) =>
+        !hasTile || PlacedTileType == TerrariaReactionEngine.PlacedUnknown || PlacedTileType == tileType;
+}
 
 public readonly record struct TrackedTileEdit(
     int X,
@@ -64,7 +74,8 @@ public readonly record struct TrackedTileEdit(
     byte OriginalLiquidType,
     EditKind Kind,
     long ExpiryTick,
-    long SequenceId);
+    long SequenceId,
+    int PlacedTileType = TerrariaReactionEngine.PlacedUnknown);
 
 public readonly record struct ReactionEngineState(
     long CurrentTick,
@@ -103,6 +114,12 @@ public sealed class TerrariaReactionEngine
     private int _maxWildfireRing;
     private long _currentTick;
     private long _nextSequenceId = 1;
+
+    /// <summary>What an edit left behind is not known: a save from before this was recorded.</summary>
+    public const int PlacedUnknown = -2;
+
+    /// <summary>The edit cleared the tile.</summary>
+    public const int PlacedNothing = -1;
 
     public bool SafeRestoreEnabled { get; set; } = true;
 
@@ -245,7 +262,8 @@ public sealed class TerrariaReactionEngine
 
     /// <summary>
     /// Records a temporary tile edit. If the coordinate is already tracked, the ORIGINAL
-    /// native tile snapshot is preserved and only kind/expiry are updated.
+    /// native tile snapshot is preserved and only kind/expiry/placed tile are updated, unless
+    /// somebody built there since the last edit: then that tile is the one to restore.
     /// Returns any tiles evicted because MaxTempTiles would be exceeded.
     /// </summary>
     public IReadOnlyList<TileSnapshot> RecordEdit(
@@ -256,7 +274,8 @@ public sealed class TerrariaReactionEngine
         byte originalLiquidAmount,
         byte originalLiquidType,
         EditKind kind,
-        int durationTicks)
+        int durationTicks,
+        int placedTileType = PlacedUnknown)
     {
         if (!SafeRestoreEnabled)
         {
@@ -269,8 +288,20 @@ public sealed class TerrariaReactionEngine
 
         if (_edits.TryGetValue(coord, out TrackedTileEdit existing))
         {
+            if (!ToSnapshot(existing).CanRestoreOver(originalHasTile, originalTileType))
+            {
+                existing = existing with
+                {
+                    OriginalTileType = originalTileType,
+                    OriginalHasTile = originalHasTile,
+                    OriginalLiquidAmount = originalLiquidAmount,
+                    OriginalLiquidType = originalLiquidType,
+                };
+            }
+
             _edits[coord] = existing with
             {
+                PlacedTileType = placedTileType,
                 Kind = kind,
                 ExpiryTick = Math.Max(existing.ExpiryTick, newExpiry),
             };
@@ -299,7 +330,8 @@ public sealed class TerrariaReactionEngine
             originalLiquidType,
             kind,
             newExpiry,
-            _nextSequenceId++);
+            _nextSequenceId++,
+            placedTileType);
 
         return evicted ?? (IReadOnlyList<TileSnapshot>)Array.Empty<TileSnapshot>();
     }
@@ -516,5 +548,6 @@ public sealed class TerrariaReactionEngine
             edit.OriginalLiquidType,
             edit.Kind,
             edit.ExpiryTick,
-            edit.SequenceId);
+            edit.SequenceId,
+            edit.PlacedTileType);
 }
