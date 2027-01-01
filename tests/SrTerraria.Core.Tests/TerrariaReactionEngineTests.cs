@@ -46,6 +46,10 @@ public sealed class TerrariaReactionEngineTests
     [InlineData(38, true, 38, true)]
     [InlineData(38, false, 0, true)] // mined out again
     [InlineData(38, true, 5, false)] // and replaced by the player
+    // Grass spread onto burnt dirt, corruption onto an ice bridge.
+    [InlineData(0, true, 2, true)]
+    [InlineData(161, true, 163, true)]
+    [InlineData(0, true, 163, false)]
     // A flame rune melted the tile.
     [InlineData(TerrariaReactionEngine.PlacedNothing, false, 0, true)]
     [InlineData(TerrariaReactionEngine.PlacedNothing, true, 0, false)]

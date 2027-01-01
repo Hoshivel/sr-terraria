@@ -62,7 +62,21 @@ public readonly record struct TileSnapshot(
     /// built there since, and the snapshot has to be dropped.
     /// </summary>
     public bool CanRestoreOver(bool hasTile, ushort tileType) =>
-        !hasTile || PlacedTileType == TerrariaReactionEngine.PlacedUnknown || PlacedTileType == tileType;
+        !hasTile ||
+        PlacedTileType == TerrariaReactionEngine.PlacedUnknown ||
+        PlacedTileType == tileType ||
+        SpreadsOnto(PlacedTileType, tileType);
+
+    /// <summary>
+    /// Terraria itself turns bare dirt (0) into the grass next to it (2, 23, 109, 199) and ice
+    /// (161) into the ice of a spreading biome (163, 164, 200). Nobody built those.
+    /// </summary>
+    private static bool SpreadsOnto(int placed, ushort current) => placed switch
+    {
+        0 => current is 2 or 23 or 109 or 199,
+        161 => current is 163 or 164 or 200,
+        _ => false,
+    };
 }
 
 public readonly record struct TrackedTileEdit(
