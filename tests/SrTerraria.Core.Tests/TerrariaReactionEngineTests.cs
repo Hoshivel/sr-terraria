@@ -41,6 +41,45 @@ public sealed class TerrariaReactionEngineTests
         Assert.Equal(0, engine.TrackedCount);
     }
 
+    [Theory]
+    // A wall rune raised gray brick (38) in the air.
+    [InlineData(38, true, 38, true)]
+    [InlineData(38, false, 0, true)] // mined out again
+    [InlineData(38, true, 5, false)] // and replaced by the player
+    // Grass spread onto burnt dirt, corruption onto an ice bridge.
+    [InlineData(0, true, 2, true)]
+    [InlineData(161, true, 163, true)]
+    [InlineData(0, true, 163, false)]
+    // A flame rune melted the tile.
+    [InlineData(TerrariaReactionEngine.PlacedNothing, false, 0, true)]
+    [InlineData(TerrariaReactionEngine.PlacedNothing, true, 0, false)]
+    // A save from before the placed tile was recorded.
+    [InlineData(TerrariaReactionEngine.PlacedUnknown, true, 5, true)]
+    public void Restoring_LeavesWhatThePlayerBuilt(int placed, bool hasTile, int tileType, bool restores)
+    {
+        var engine = new TerrariaReactionEngine();
+        engine.RecordEdit(1, 2, 0, false, 0, 0, EditKind.TempWall, durationTicks: 10, placedTileType: placed);
+        var reloaded = new TerrariaReactionEngine();
+        reloaded.ImportState(engine.ExportState());
+
+        TileSnapshot snap = Assert.Single(reloaded.Tick(10));
+        Assert.Equal(restores, snap.CanRestoreOver(hasTile, (ushort)tileType));
+    }
+
+    [Fact]
+    public void CastingOverWhatThePlayerBuilt_RestoresThatTile()
+    {
+        var engine = new TerrariaReactionEngine();
+        engine.RecordEdit(1, 2, 0, false, 255, 0, EditKind.IceBridge, durationTicks: 100, placedTileType: 161);
+        // The player replaced the ice by planks (30), which a second spell covers.
+        engine.RecordEdit(1, 2, 30, true, 0, 0, EditKind.TempWall, durationTicks: 10, placedTileType: 38);
+
+        TileSnapshot snap = Assert.Single(engine.Tick(100));
+        Assert.True(snap.HasTile);
+        Assert.Equal((ushort)30, snap.TileType);
+        Assert.True(snap.CanRestoreOver(true, 38));
+    }
+
     [Fact]
     public void MaxTempTiles_EvictsOldestDeterministically()
     {

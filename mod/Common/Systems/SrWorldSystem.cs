@@ -94,6 +94,7 @@ public sealed class SrWorldSystem : ModSystem
                 ["k"] = (int)edit.Kind,
                 ["e"] = edit.ExpiryTick,
                 ["s"] = edit.SequenceId,
+                ["p"] = edit.PlacedTileType,
             });
         }
 
@@ -133,6 +134,7 @@ public sealed class SrWorldSystem : ModSystem
                 int rawKind = entry.ContainsKey("k") ? entry.GetInt("k") : 0;
                 EditKind kind = Enum.IsDefined(typeof(EditKind), rawKind) ? (EditKind)rawKind : EditKind.TempWall;
                 long expiry = entry.ContainsKey("e") ? Math.Max(0L, entry.GetLong("e")) : tick + 60L;
+                int placed = entry.ContainsKey("p") ? entry.GetInt("p") : TerrariaReactionEngine.PlacedUnknown;
                 long seq = entry.ContainsKey("s") ? Math.Max(0L, entry.GetLong("s")) : 0L;
 
                 edits.Add(new TrackedTileEdit(
@@ -144,7 +146,8 @@ public sealed class SrWorldSystem : ModSystem
                     liquidType,
                     kind,
                     expiry,
-                    seq));
+                    seq,
+                    placed));
             }
         }
 
@@ -207,7 +210,8 @@ public sealed class SrWorldSystem : ModSystem
             tile.LiquidAmount,
             (byte)tile.LiquidType,
             kind,
-            durationTicks);
+            durationTicks,
+            newTileType);
 
         ApplySnapshots(evicted);
 
@@ -246,7 +250,8 @@ public sealed class SrWorldSystem : ModSystem
             tile.LiquidAmount,
             (byte)tile.LiquidType,
             kind,
-            durationTicks);
+            durationTicks,
+            TerrariaReactionEngine.PlacedNothing);
 
         ApplySnapshots(evicted);
 
@@ -277,6 +282,11 @@ public sealed class SrWorldSystem : ModSystem
             }
 
             Tile tile = Main.tile[snap.X, snap.Y];
+            if (!snap.CanRestoreOver(tile.HasTile, tile.TileType))
+            {
+                continue; // a player built here: keep their tile
+            }
+
             tile.HasTile = snap.HasTile;
             if (snap.HasTile)
             {
